@@ -49,9 +49,13 @@ python -m src.rag               # data/processed/policy_store_sections.jsonl, po
 python -m src.llm               # adds MIN_SCORE evidence, prompt demo and hallucination check to models/rag_results.json
 python -m src.part_d_reports    # docs/rag_report.md
 python -m src.check_part_d      # Part D acceptance checks: prints PASS/FAIL for each, writes nothing
+python -m src.tools             # records one example call of each agent tool in models/agent_results.json
+python -m src.agent             # rule table, example traces, 12-turn session, refusals and scenarios into models/agent_results.json
+python -m src.part_e_reports    # docs/agent_report.md
+python -m src.check_part_e      # Part E acceptance checks: prints PASS/FAIL for each, writes nothing
 ```
 
-Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Parts E and F are added here as each Part is built.
+Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Part F are added here as each Part is built.
 
 `python -m src.text` downloads two free resources automatically the first time it runs (internet needed once, no account or key): the `all-MiniLM-L6-v2` sentence-embedding model from the public Hugging Face hub, and NLTK's WordNet data, which the report uses to compare stemming with lemmatization. Both are cached locally afterwards. PyTorch runs on the CPU with fixed seeds, so reruns give identical weights.
 
@@ -86,9 +90,11 @@ Modules are run with `python -m` so that imports such as `from src.data import c
 │   ├── llm.py                    # Part D: build_prompt, mock_llm, MIN_SCORE, answer, hallucination check
 │   ├── part_d_reports.py         # Part D: writes rag_report.md
 │   ├── check_part_d.py           # Part D acceptance checks
-│   ├── tools.py                  # Part E
-│   ├── memory.py                 # Part E
-│   └── agent.py                  # Part E
+│   ├── tools.py                  # Part E: get_order_details, check_delay_compensation, predict_refund_risk, search_policy
+│   ├── memory.py                 # Part E: conversation buffer, key facts, vector memory, 150-token buffer view
+│   ├── agent.py                  # Part E: run_agent, rule table, scripted session, scenarios
+│   ├── part_e_reports.py         # Part E: writes agent_report.md
+│   └── check_part_e.py           # Part E acceptance checks
 ├── models/                       # serialized models and model_registry.md
 ├── prompts/
 │   └── system_prompt.md          # Part D

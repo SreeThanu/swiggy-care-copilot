@@ -308,8 +308,8 @@ def single_agent_section(agent):
     return [
         "## 7. Single agent or several",
         "",
-        f"1. One agent is enough here: {tool_count} cheap, deterministic tools, a {rule_count}-rule "
-        "table, and one customer conversation at a time.",
+        f"1. One agent is enough here: {tool_count} cheap, deterministic tools, {rule_count} rules in "
+        "its table, and one customer conversation at a time.",
         "2. Every rule needs the same shared state (key facts, buffer, recalled turns), and one "
         "loop keeps that state in one place with one trace that is easy to audit.",
         "3. Splitting would add hand-offs that can lose context (turn 3 only works because the "

@@ -257,7 +257,7 @@ Each scenario runs in a fresh session. The promised and actual minutes in the br
 
 ## 7. Single agent or several
 
-1. One agent is enough here: 4 cheap, deterministic tools, a 8-rule table, and one customer conversation at a time.
+1. One agent is enough here: 4 cheap, deterministic tools, 8 rules in its table, and one customer conversation at a time.
 2. Every rule needs the same shared state (key facts, buffer, recalled turns), and one loop keeps that state in one place with one trace that is easy to audit.
 3. Splitting would add hand-offs that can lose context (turn 3 only works because the remembered order is next to the compensation tool) without adding any ability.
 4. I would split it if the work grew: a real LLM with long reasoning per step, many more tools, actions with side effects such as issuing refunds, or a separate approval step.
