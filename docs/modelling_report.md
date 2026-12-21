@@ -78,3 +78,56 @@ Overfitting check (training ROC AUC on the whole training part minus CV ROC AUC;
 - **XGBoost**: training ROC AUC 1.0000 against CV 0.7066, which suggests overfitting: the training score is 0.2934 above the CV score.
 
 The random forest's out-of-bag score (accuracy on the trees' unseen rows) is 0.9050.
+
+## 5. Tuning
+
+**Scoring metric: `average_precision`** (average precision, the area under the precision-recall curve). With only about one refund in ten orders, ROC AUC is flattered by the many easy no-refund orders; average precision rewards ranking the refund orders at the top of the list, which is what a care team working down a risk-ordered list needs, and it does not depend on any one threshold.
+
+Both searches use the same 5-fold stratified CV on the training part.
+
+Random forest grid (3 x 3 x 2 = 18 combinations, 300 trees, `oob_score=True`):
+
+- `max_depth`: 4, 8, None
+- `min_samples_leaf`: 1, 5, 20
+- `max_features`: sqrt, 0.5
+
+XGBoost search space (10,800 possible combinations, of which the randomized search samples 30 with `random_state=42`):
+
+- `n_estimators`: 100, 200, 300, 500
+- `max_depth`: 2, 3, 4, 5, 6
+- `learning_rate`: 0.01, 0.03, 0.05, 0.1, 0.2
+- `subsample`: 0.6, 0.8, 1.0
+- `colsample_bytree`: 0.6, 0.8, 1.0
+- `min_child_weight`: 1, 3, 5, 10
+- `reg_lambda`: 1, 5, 10
+
+| model | search | combinations evaluated | model fits (x5 folds) | CV average precision | CV std |
+| --- | --- | --- | --- | --- | --- |
+| tuned random forest | GridSearchCV | 18 | 90 | 0.4055 | 0.0476 |
+| tuned XGBoost | RandomizedSearchCV (n_iter=30) | 30 | 150 | 0.4135 | 0.0547 |
+
+The grid evaluates every one of its 18 combinations; the randomized search evaluates 30 of 10,800.
+
+- Best random forest: `max_depth=4`, `max_features=0.5`, `min_samples_leaf=20`
+- Best XGBoost: `colsample_bytree=0.6`, `learning_rate=0.03`, `max_depth=2`, `min_child_weight=3`, `n_estimators=200`, `reg_lambda=5`, `subsample=0.8`
+
+Test-set metrics of each `best_estimator_` (threshold 0.5):
+
+| model | precision | recall | F1 | ROC AUC |
+| --- | --- | --- | --- | --- |
+| tuned random forest | 1 | 0.1765 | 0.3000 | 0.7880 |
+| tuned XGBoost | 0.9474 | 0.2118 | 0.3462 | 0.7976 |
+
+### Champion
+
+All five candidates ranked by CV average precision on the same training folds:
+
+| model | CV average precision |
+| --- | --- |
+| tuned XGBoost | 0.4135 |
+| logistic regression | 0.4113 |
+| tuned random forest | 0.4055 |
+| random forest | 0.3795 |
+| XGBoost | 0.3285 |
+
+**The champion is the tuned XGBoost, picked by its cross-validated score, not by test score.** Its lead over the logistic regression is 0.0023, smaller than its own fold standard deviation (0.0547), so the two are close; the rule fixed in advance (highest CV score wins) still decides. The best untuned baseline by the same rule is the logistic regression.

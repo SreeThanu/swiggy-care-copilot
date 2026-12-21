@@ -185,6 +185,101 @@ def ensembles_section(train):
     ]
 
 
+# -------------------------------------------------------------------- tuning
+def params_text(params):
+    return ", ".join(f"`{key}={value}`" for key, value in params.items())
+
+
+def tuning_section(train):
+    tuning = train["tuning"]
+    selection = train["selection"]
+    forest, booster = tuning["tuned random forest"], tuning["tuned XGBoost"]
+    grid_shape = " x ".join(str(len(v)) for v in tuning["forest_grid"].values())
+
+    search_table = pd.DataFrame({
+        "tuned random forest": {
+            "search": "GridSearchCV",
+            "combinations evaluated": forest["combinations_evaluated"],
+            "model fits (x5 folds)": forest["fits"],
+            "CV average precision": forest["cv_score_mean"],
+            "CV std": forest["cv_score_std"],
+        },
+        "tuned XGBoost": {
+            "search": f"RandomizedSearchCV (n_iter={tuning['xgboost_n_iter']})",
+            "combinations evaluated": booster["combinations_evaluated"],
+            "model fits (x5 folds)": booster["fits"],
+            "CV average precision": booster["cv_score_mean"],
+            "CV std": booster["cv_score_std"],
+        },
+    }).T
+
+    test_table = pd.DataFrame({name: metric_row(tuning[name]["test"])
+                               for name in ["tuned random forest", "tuned XGBoost"]}).T
+
+    scores = pd.Series(selection["cv_scores"]).sort_values(ascending=False)
+    champion = selection["champion"]
+    runner_up = scores.index[1]
+    margin = scores.iloc[0] - scores.iloc[1]
+    champion_std = (booster["cv_score_std"] if champion == "tuned XGBoost" else
+                    forest["cv_score_std"] if champion == "tuned random forest" else
+                    train["untuned"][champion]["cv_average_precision_std"])
+
+    def grid_lines(grid):
+        return [f"- `{key}`: {', '.join(str(v) for v in values)}" for key, values in grid.items()]
+
+    return [
+        "## 5. Tuning",
+        "",
+        f"**Scoring metric: `{tuning['scoring']}`** (average precision, the area under the "
+        "precision-recall curve). With only about one refund in ten orders, ROC AUC is "
+        "flattered by the many easy no-refund orders; average precision rewards ranking the "
+        "refund orders at the top of the list, which is what a care team working down a "
+        "risk-ordered list needs, and it does not depend on any one threshold.",
+        "",
+        "Both searches use the same 5-fold stratified CV on the training part.",
+        "",
+        f"Random forest grid ({grid_shape} = {forest['combinations_evaluated']} combinations, "
+        "300 trees, `oob_score=True`):",
+        "",
+        *grid_lines(tuning["forest_grid"]),
+        "",
+        f"XGBoost search space ({tuning['xgboost_space_size']:,} possible combinations, of which "
+        f"the randomized search samples {booster['combinations_evaluated']} with "
+        "`random_state=42`):",
+        "",
+        *grid_lines(tuning["xgboost_space"]),
+        "",
+        markdown_table(search_table, index_label="model", decimals=4),
+        "",
+        f"The grid evaluates every one of its {forest['combinations_evaluated']} combinations; "
+        f"the randomized search evaluates {booster['combinations_evaluated']} of "
+        f"{tuning['xgboost_space_size']:,}.",
+        "",
+        f"- Best random forest: {params_text(forest['best_params'])}",
+        f"- Best XGBoost: {params_text(booster['best_params'])}",
+        "",
+        "Test-set metrics of each `best_estimator_` (threshold 0.5):",
+        "",
+        markdown_table(test_table, index_label="model", decimals=4),
+        "",
+        "### Champion",
+        "",
+        "All five candidates ranked by CV average precision on the same training folds:",
+        "",
+        markdown_table(scores.rename("CV average precision").to_frame(), index_label="model",
+                       decimals=4),
+        "",
+        f"**The champion is the {champion}, picked by its cross-validated score, not by test "
+        f"score.** Its lead over the {runner_up} is {margin:.4f}"
+        + (f", smaller than its own fold standard deviation ({champion_std:.4f}), so the two "
+           "are close; the rule fixed in advance (highest CV score wins) still decides."
+           if margin < champion_std else
+           f", larger than its fold standard deviation ({champion_std:.4f}).")
+        + f" The best untuned baseline by the same rule is the {selection['best_untuned']}.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def modelling_report(seg, train):
     lines = ["# Modelling report (Part B)", "",
@@ -198,6 +293,8 @@ def modelling_report(seg, train):
         lines += baseline_section(train)
     if "untuned" in train:
         lines += ensembles_section(train)
+    if "tuning" in train:
+        lines += tuning_section(train)
     return "\n".join(lines).rstrip() + "\n"
 
 

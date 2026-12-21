@@ -144,5 +144,133 @@
       "overfit_gap": 0.29339505366778373,
       "overfits": true
     }
+  },
+  "tuning": {
+    "scoring": "average_precision",
+    "forest_grid": {
+      "max_depth": [
+        4,
+        8,
+        null
+      ],
+      "min_samples_leaf": [
+        1,
+        5,
+        20
+      ],
+      "max_features": [
+        "sqrt",
+        0.5
+      ]
+    },
+    "xgboost_space": {
+      "n_estimators": [
+        100,
+        200,
+        300,
+        500
+      ],
+      "max_depth": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "learning_rate": [
+        0.01,
+        0.03,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "subsample": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "colsample_bytree": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "min_child_weight": [
+        1,
+        3,
+        5,
+        10
+      ],
+      "reg_lambda": [
+        1,
+        5,
+        10
+      ]
+    },
+    "xgboost_space_size": 10800,
+    "xgboost_n_iter": 30,
+    "tuned random forest": {
+      "combinations_evaluated": 18,
+      "fits": 90,
+      "best_params": {
+        "max_depth": 4,
+        "max_features": 0.5,
+        "min_samples_leaf": 20
+      },
+      "cv_score_mean": 0.40545176023347773,
+      "cv_score_std": 0.047583091919689055,
+      "test": {
+        "threshold": 0.5,
+        "tn": 715,
+        "fp": 0,
+        "fn": 70,
+        "tp": 15,
+        "accuracy": 0.9125,
+        "precision": 1.0,
+        "recall": 0.17647058823529413,
+        "f1": 0.3,
+        "roc_auc": 0.7879555738379268
+      },
+      "train_roc_auc": 0.8075843328872683,
+      "oob_score": 0.9040625
+    },
+    "tuned XGBoost": {
+      "combinations_evaluated": 30,
+      "fits": 150,
+      "best_params": {
+        "colsample_bytree": 0.6,
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "n_estimators": 200,
+        "reg_lambda": 5,
+        "subsample": 0.8
+      },
+      "cv_score_mean": 0.4135442963652185,
+      "cv_score_std": 0.054674404303089987,
+      "test": {
+        "threshold": 0.5,
+        "tn": 714,
+        "fp": 1,
+        "fn": 67,
+        "tp": 18,
+        "accuracy": 0.915,
+        "precision": 0.9473684210526315,
+        "recall": 0.21176470588235294,
+        "f1": 0.34615384615384615,
+        "roc_auc": 0.7975976964212259
+      },
+      "train_roc_auc": 0.8177722121959903
+    }
+  },
+  "selection": {
+    "cv_scores": {
+      "logistic regression": 0.4112728943503206,
+      "random forest": 0.37952619641912577,
+      "XGBoost": 0.3285341846261899,
+      "tuned random forest": 0.40545176023347773,
+      "tuned XGBoost": 0.4135442963652185
+    },
+    "best_untuned": "logistic regression",
+    "champion": "tuned XGBoost"
   }
 }

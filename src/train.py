@@ -15,7 +15,10 @@ from sklearn.metrics import (
     accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score,
 )
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
+from sklearn.model_selection import (
+    GridSearchCV, ParameterGrid, RandomizedSearchCV, StratifiedKFold, cross_validate,
+    train_test_split,
+)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
@@ -28,6 +31,26 @@ CV_FOLDS = 5
 # A training score more than this far above the cross-validated score is
 # called overfitting in the report.
 OVERFIT_GAP = 0.05
+
+# Tuning. Average precision (the area under the precision-recall curve)
+# scores how well refund orders are ranked above the rest, and unlike ROC AUC
+# it is not flattered by the many easy no-refund orders.
+TUNING_SCORING = "average_precision"
+FOREST_GRID = {
+    "max_depth": [4, 8, None],
+    "min_samples_leaf": [1, 5, 20],
+    "max_features": ["sqrt", 0.5],
+}
+XGBOOST_SEARCH_SPACE = {
+    "n_estimators": [100, 200, 300, 500],
+    "max_depth": [2, 3, 4, 5, 6],
+    "learning_rate": [0.01, 0.03, 0.05, 0.1, 0.2],
+    "subsample": [0.6, 0.8, 1.0],
+    "colsample_bytree": [0.6, 0.8, 1.0],
+    "min_child_weight": [1, 3, 5, 10],
+    "reg_lambda": [1, 5, 10],
+}
+XGBOOST_N_ITER = 30
 
 # Identifiers, the target and the text label distance_band (its ordinal code
 # distance_band_code is kept) never enter the model. segment is replaced by
@@ -151,6 +174,46 @@ def evaluate_model(model, x_train, y_train, x_test, y_test):
     return summary
 
 
+# -------------------------------------------------------------------- tuning
+def tune_random_forest(x_train, y_train):
+    """GridSearchCV over FOREST_GRID with 5-fold stratified CV on the training part."""
+    search = GridSearchCV(random_forest(), FOREST_GRID, scoring=TUNING_SCORING,
+                          cv=cv_folds(), n_jobs=1, refit=True)
+    return search.fit(x_train, y_train)
+
+
+def tune_xgboost(x_train, y_train):
+    """RandomizedSearchCV over XGBOOST_SEARCH_SPACE with a fixed n_iter and seed."""
+    search = RandomizedSearchCV(xgboost_classifier(), XGBOOST_SEARCH_SPACE,
+                                n_iter=XGBOOST_N_ITER, scoring=TUNING_SCORING,
+                                cv=cv_folds(), n_jobs=1, refit=True,
+                                random_state=RANDOM_STATE)
+    return search.fit(x_train, y_train)
+
+
+def search_summary(search, x_train, y_train, x_test, y_test):
+    """Combinations tried, best parameters, CV score and test metrics of best_estimator_."""
+    best = search.best_estimator_
+    best_index = search.best_index_
+    summary = {
+        "combinations_evaluated": int(len(search.cv_results_["params"])),
+        "fits": int(len(search.cv_results_["params"]) * CV_FOLDS),
+        # numpy scalars become plain int/float so the JSON keeps integers as integers.
+        "best_params": {k: (v.item() if hasattr(v, "item") else v)
+                        for k, v in sorted(search.best_params_.items())},
+        "cv_score_mean": float(search.best_score_),
+        "cv_score_std": float(search.cv_results_["std_test_score"][best_index]),
+        "test": metrics_at_threshold(y_test, refund_probabilities(best, x_test)),
+        "train_roc_auc": float(roc_auc_score(y_train, refund_probabilities(best, x_train))),
+    }
+    return summary
+
+
+def choose_by_cv(cv_scores):
+    """Name of the model with the highest cross-validated tuning score."""
+    return max(cv_scores, key=cv_scores.get)
+
+
 def main():
     order_model = pd.read_csv(ORDERS_MODEL)
     segmenter = joblib.load(SEGMENTER)
@@ -192,6 +255,40 @@ def main():
               f"CV AUC {summary['cv_roc_auc_mean']:.4f} +/- {summary['cv_roc_auc_std']:.4f}, "
               f"CV AP {summary['cv_average_precision_mean']:.4f}, "
               f"train AUC {summary['train_roc_auc']:.4f}")
+
+    # Task 5: tuning
+    forest_search = tune_random_forest(x_train, y_train)
+    xgboost_search = tune_xgboost(x_train, y_train)
+    results["tuning"] = {
+        "scoring": TUNING_SCORING,
+        "forest_grid": FOREST_GRID,
+        "xgboost_space": XGBOOST_SEARCH_SPACE,
+        "xgboost_space_size": len(ParameterGrid(XGBOOST_SEARCH_SPACE)),
+        "xgboost_n_iter": XGBOOST_N_ITER,
+        "tuned random forest": search_summary(forest_search, x_train, y_train, x_test, y_test),
+        "tuned XGBoost": search_summary(xgboost_search, x_train, y_train, x_test, y_test),
+    }
+    results["tuning"]["tuned random forest"]["oob_score"] = float(
+        forest_search.best_estimator_.oob_score_)
+    for name in ["tuned random forest", "tuned XGBoost"]:
+        summary = results["tuning"][name]
+        print(f"{name}: {summary['combinations_evaluated']} combos, best {summary['best_params']}, "
+              f"CV AP {summary['cv_score_mean']:.4f}, test AUC {summary['test']['roc_auc']:.4f}")
+
+    # Champion and best untuned baseline, both by CV average precision on the
+    # same five training folds; test metrics play no part in the choice.
+    untuned_cv = {name: s["cv_average_precision_mean"] for name, s in results["untuned"].items()}
+    tuned_cv = {name: results["tuning"][name]["cv_score_mean"]
+                for name in ["tuned random forest", "tuned XGBoost"]}
+    fitted = {**untuned, "tuned random forest": forest_search.best_estimator_,
+              "tuned XGBoost": xgboost_search.best_estimator_}
+    results["selection"] = {
+        "cv_scores": {**untuned_cv, **tuned_cv},
+        "best_untuned": choose_by_cv(untuned_cv),
+        "champion": choose_by_cv({**untuned_cv, **tuned_cv}),
+    }
+    champion = fitted[results["selection"]["champion"]]
+    print("selection", results["selection"])
 
     TRAIN_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
