@@ -208,6 +208,8 @@ def run_agent(message, session=None):
         details = call("get_order_details", order_id, thought)
         if "error" in details:
             answer = REFUSALS["not_found"].format(order_id=order_id)
+            thought = (f"get_order_details says {order_id} was not found: call no other tool "
+                       "and refuse politely.")
         else:
             compensation = call("check_delay_compensation", order_id,
                                 f"Order {order_id} exists: apply policy P01 to its delay.")
@@ -261,6 +263,13 @@ def run_agent(message, session=None):
 
 
 # ---------------------------------------------------------------------- main
+INVALID_INPUTS = [
+    ("malformed order ID", "Where is ORD00026?"),
+    ("empty message", "   "),
+    ("unknown well-formed order ID", "ORD999999 never reached me"),
+]
+
+
 def compact_turn(result):
     """A run_agent result plus the answer's word count, for the results file."""
     return {**result, "answer_words": count_tokens(result["answer"])}
@@ -272,7 +281,9 @@ def main():
     results["example_runs"] = [compact_turn(run_agent(m)) for m in
                                ["How long does a card refund take?",
                                 "ORD000266 was delivered so late, what do I get?"]]
-    for run in results["example_runs"]:
+    results["invalid_inputs"] = [{"case": case, **compact_turn(run_agent(message))}
+                                 for case, message in INVALID_INPUTS]
+    for run in results["example_runs"] + results["invalid_inputs"]:
         print(run["rule"], run["tools_called"], "->", run["answer"])
     AGENT_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 

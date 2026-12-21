@@ -113,6 +113,28 @@ def agent_loop_section(agent):
     return lines
 
 
+# ------------------------------------------------------------ invalid inputs
+def invalid_inputs_section(agent):
+    rows = pd.DataFrame([{"case": r["case"], "message": repr(r["message"]), "rule": r["rule"],
+                          "tools called": tools_called_text(r), "answer": r["answer"]}
+                         for r in agent["invalid_inputs"]],
+                        index=range(1, len(agent["invalid_inputs"]) + 1))
+    lines = [
+        "## 3. Validation: three refused inputs",
+        "",
+        "Validation runs before any tool. A malformed order ID or an empty message is refused "
+        "with no tool called; a well-formed but unknown ID calls `get_order_details` once, gets "
+        "the not-found error, and is refused before any other tool. Each was run in a fresh "
+        "session:",
+        "",
+        markdown_table(rows, index_label="#"),
+        "",
+    ]
+    for run in agent["invalid_inputs"]:
+        lines += [f"Trace for the {run['case']} ({repr(run['message'])}):", "", trace_table(run), ""]
+    return lines
+
+
 # ---------------------------------------------------------------------- main
 def agent_report(agent):
     lines = ["# Agent report (Part E)", "",
@@ -122,6 +144,8 @@ def agent_report(agent):
         lines += tools_section(agent)
     if "rules" in agent and "example_runs" in agent:
         lines += agent_loop_section(agent)
+    if "invalid_inputs" in agent:
+        lines += invalid_inputs_section(agent)
     return "\n".join(lines).rstrip() + "\n"
 
 

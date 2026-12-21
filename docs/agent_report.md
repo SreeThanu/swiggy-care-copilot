@@ -72,3 +72,32 @@ Example trace: "ORD000266 was delivered so late, what do I get?" (rule R3; tools
 | 4 | Answer from the first Context chunk through the mock LLM. | mock_llm | {"context_tags": ["P01", "ORDER", "RISK", "MEMORY"], "sufficient": true, "history_turns": 0} | Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01] |
 
 Answer: Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01]
+
+## 3. Validation: three refused inputs
+
+Validation runs before any tool. A malformed order ID or an empty message is refused with no tool called; a well-formed but unknown ID calls `get_order_details` once, gets the not-found error, and is refused before any other tool. Each was run in a fresh session:
+
+| # | case | message | rule | tools called | answer |
+| --- | --- | --- | --- | --- | --- |
+| 1 | malformed order ID | 'Where is ORD00026?' | R2 | none (no tool called) | Sorry, ORD00026 is not a valid order ID. Order IDs are ORD followed by exactly six digits, for example ORD000123. Please check it and send it again. |
+| 2 | empty message | '   ' | R1 | none (no tool called) | Sorry, I did not receive any message. Please tell me your question, or your order ID (ORD followed by six digits), and I will help. |
+| 3 | unknown well-formed order ID | 'ORD999999 never reached me' | R3 | get_order_details | Sorry, I could not find order ORD999999. Please check the order ID and send it again. |
+
+Trace for the malformed order ID ('Where is ORD00026?'):
+
+| step | thought | action | action_input | observation |
+| --- | --- | --- | --- | --- |
+| 1 | ORD00026 is not ORD plus six digits, so it is not a valid order ID: refuse politely without calling any tool. | refuse | Where is ORD00026? | Sorry, ORD00026 is not a valid order ID. Order IDs are ORD followed by exactly six digits, for example ORD000123. Please check it and send it again. |
+
+Trace for the empty message ('   '):
+
+| step | thought | action | action_input | observation |
+| --- | --- | --- | --- | --- |
+| 1 | The message is empty, so there is nothing to act on: refuse politely. | refuse |     | Sorry, I did not receive any message. Please tell me your question, or your order ID (ORD followed by six digits), and I will help. |
+
+Trace for the unknown well-formed order ID ('ORD999999 never reached me'):
+
+| step | thought | action | action_input | observation |
+| --- | --- | --- | --- | --- |
+| 1 | The message names order ORD999999: look it up, apply P01 compensation and score refund risk, whatever the category (late_delivery). | get_order_details | ORD999999 | {"error": "order ORD999999 not found", "order_id": "ORD999999"} |
+| 2 | get_order_details says ORD999999 was not found: call no other tool and refuse politely. | refuse | ORD999999 never reached me | Sorry, I could not find order ORD999999. Please check the order ID and send it again. |

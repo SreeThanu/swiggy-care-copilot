@@ -314,5 +314,128 @@
       "sufficient": true,
       "answer_words": 34
     }
+  ],
+  "invalid_inputs": [
+    {
+      "case": "malformed order ID",
+      "turn": 1,
+      "message": "Where is ORD00026?",
+      "answer": "Sorry, ORD00026 is not a valid order ID. Order IDs are ORD followed by exactly six digits, for example ORD000123. Please check it and send it again.",
+      "trace": [
+        {
+          "thought": "ORD00026 is not ORD plus six digits, so it is not a valid order ID: refuse politely without calling any tool.",
+          "action": "refuse",
+          "action_input": "Where is ORD00026?",
+          "observation": "Sorry, ORD00026 is not a valid order ID. Order IDs are ORD followed by exactly six digits, for example ORD000123. Please check it and send it again."
+        }
+      ],
+      "tools_called": [],
+      "rule": "R2",
+      "perceived": {
+        "text": "Where is ORD00026?",
+        "order_id": null,
+        "malformed_order_id": "ORD00026",
+        "category": "food_quality",
+        "category_confidence": 0.383133202791214,
+        "facts_learned": {}
+      },
+      "order_id_used": null,
+      "buffer_view": {
+        "view_tokens": 0,
+        "view_turns": 0,
+        "buffer_turns": 0,
+        "buffer_tokens": 0,
+        "dropped": false
+      },
+      "recalled": [],
+      "memory_source": null,
+      "sufficient": true,
+      "answer_words": 27
+    },
+    {
+      "case": "empty message",
+      "turn": 1,
+      "message": "   ",
+      "answer": "Sorry, I did not receive any message. Please tell me your question, or your order ID (ORD followed by six digits), and I will help.",
+      "trace": [
+        {
+          "thought": "The message is empty, so there is nothing to act on: refuse politely.",
+          "action": "refuse",
+          "action_input": "   ",
+          "observation": "Sorry, I did not receive any message. Please tell me your question, or your order ID (ORD followed by six digits), and I will help."
+        }
+      ],
+      "tools_called": [],
+      "rule": "R1",
+      "perceived": {
+        "text": "   ",
+        "order_id": null,
+        "malformed_order_id": null,
+        "category": null,
+        "category_confidence": null,
+        "facts_learned": {}
+      },
+      "order_id_used": null,
+      "buffer_view": {
+        "view_tokens": 0,
+        "view_turns": 0,
+        "buffer_turns": 0,
+        "buffer_tokens": 0,
+        "dropped": false
+      },
+      "recalled": [],
+      "memory_source": null,
+      "sufficient": true,
+      "answer_words": 25
+    },
+    {
+      "case": "unknown well-formed order ID",
+      "turn": 1,
+      "message": "ORD999999 never reached me",
+      "answer": "Sorry, I could not find order ORD999999. Please check the order ID and send it again.",
+      "trace": [
+        {
+          "thought": "The message names order ORD999999: look it up, apply P01 compensation and score refund risk, whatever the category (late_delivery).",
+          "action": "get_order_details",
+          "action_input": "ORD999999",
+          "observation": {
+            "error": "order ORD999999 not found",
+            "order_id": "ORD999999"
+          }
+        },
+        {
+          "thought": "get_order_details says ORD999999 was not found: call no other tool and refuse politely.",
+          "action": "refuse",
+          "action_input": "ORD999999 never reached me",
+          "observation": "Sorry, I could not find order ORD999999. Please check the order ID and send it again."
+        }
+      ],
+      "tools_called": [
+        "get_order_details"
+      ],
+      "rule": "R3",
+      "perceived": {
+        "text": "ORD999999 never reached me",
+        "order_id": "ORD999999",
+        "malformed_order_id": null,
+        "category": "late_delivery",
+        "category_confidence": 0.9324373006820679,
+        "facts_learned": {
+          "last_order_id": "ORD999999"
+        }
+      },
+      "order_id_used": "ORD999999",
+      "buffer_view": {
+        "view_tokens": 0,
+        "view_turns": 0,
+        "buffer_turns": 0,
+        "buffer_tokens": 0,
+        "dropped": false
+      },
+      "recalled": [],
+      "memory_source": null,
+      "sufficient": true,
+      "answer_words": 16
+    }
   ]
 }
