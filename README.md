@@ -45,9 +45,13 @@ python -m src.check_part_b      # Part B acceptance checks: prints PASS/FAIL for
 python -m src.text              # models/ticket_tfidf_v1.pkl, models/ticket_mlp_v1.pt, models/text_results.json
 python -m src.part_c_reports    # docs/text_report.md
 python -m src.check_part_c      # Part C acceptance checks: prints PASS/FAIL for each, writes nothing
+python -m src.rag               # data/processed/policy_store_sections.jsonl, policy_store_fixed.jsonl, models/rag_results.json
+python -m src.llm               # adds MIN_SCORE evidence, prompt demo and hallucination check to models/rag_results.json
+python -m src.part_d_reports    # docs/rag_report.md
+python -m src.check_part_d      # Part D acceptance checks: prints PASS/FAIL for each, writes nothing
 ```
 
-Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Parts D to F are added here as each Part is built.
+Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Parts E and F are added here as each Part is built.
 
 `python -m src.text` downloads two free resources automatically the first time it runs (internet needed once, no account or key): the `all-MiniLM-L6-v2` sentence-embedding model from the public Hugging Face hub, and NLTK's WordNet data, which the report uses to compare stemming with lemmatization. Both are cached locally afterwards. PyTorch runs on the CPU with fixed seeds, so reruns give identical weights.
 
@@ -78,8 +82,10 @@ Modules are run with `python -m` so that imports such as `from src.data import c
 │   ├── text.py                   # Part C: cleaning, TF-IDF, classifiers, classify_ticket
 │   ├── part_c_reports.py         # Part C: writes text_report.md
 │   ├── check_part_c.py           # Part C acceptance checks
-│   ├── rag.py                    # Part D
-│   ├── llm.py                    # Part D: mock LLM and prompt builder
+│   ├── rag.py                    # Part D: chunkers, cosine_sim, plain-file store, retrieve, retrieval evaluation
+│   ├── llm.py                    # Part D: build_prompt, mock_llm, MIN_SCORE, answer, hallucination check
+│   ├── part_d_reports.py         # Part D: writes rag_report.md
+│   ├── check_part_d.py           # Part D acceptance checks
 │   ├── tools.py                  # Part E
 │   ├── memory.py                 # Part E
 │   └── agent.py                  # Part E
