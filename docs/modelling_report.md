@@ -60,3 +60,21 @@ Accuracy is a poor measure here because 89.4% of test orders are never refunded,
 | logistic regression | 0.9000 | 0.2118 | 0.3429 | 0.7892 |
 
 At the default 0.5 threshold the model finds only 18 of 85 refunds (recall 0.2118), and its accuracy of 0.9137 is barely above the always-no-refund baseline; the decision threshold is revisited in section 6.
+
+## 4. Ensembles and cross-validation
+
+Random forest (300 trees, `oob_score=True`) and XGBoost (300 trees, default depth and learning rate), both untuned, next to the logistic regression. Test metrics use threshold 0.5; the CV columns are 5-fold stratified cross-validation on the training part only (`StratifiedKFold(5, shuffle=True, random_state=42)`).
+
+| model | precision | recall | F1 | ROC AUC | CV ROC AUC mean | CV ROC AUC std |
+| --- | --- | --- | --- | --- | --- | --- |
+| logistic regression | 0.9000 | 0.2118 | 0.3429 | 0.7892 | 0.7635 | 0.0264 |
+| random forest | 0.9444 | 0.2000 | 0.3301 | 0.7483 | 0.7414 | 0.0234 |
+| XGBoost | 0.6429 | 0.2118 | 0.3186 | 0.6918 | 0.7066 | 0.0313 |
+
+Overfitting check (training ROC AUC on the whole training part minus CV ROC AUC; a gap above 0.05 is called overfitting):
+
+- **logistic regression**: training ROC AUC 0.7877 against CV 0.7635, which does not suggest overfitting: the gap is +0.0241, within 0.05.
+- **random forest**: training ROC AUC 1.0000 against CV 0.7414, which suggests overfitting: the training score is 0.2586 above the CV score.
+- **XGBoost**: training ROC AUC 1.0000 against CV 0.7066, which suggests overfitting: the training score is 0.2934 above the CV score.
+
+The random forest's out-of-bag score (accuracy on the trees' unseen rows) is 0.9050.

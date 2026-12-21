@@ -1,4 +1,10 @@
 {
+  "settings": {
+    "test_size": 0.2,
+    "cv_folds": 5,
+    "overfit_gap": 0.05,
+    "random_state": 42
+  },
   "feature_columns": [
     "order_hour",
     "items_count",
@@ -71,6 +77,72 @@
       "recall": 0.21176470588235294,
       "f1": 0.34285714285714286,
       "roc_auc": 0.7891567256273139
+    }
+  },
+  "untuned": {
+    "logistic regression": {
+      "cv_roc_auc_mean": 0.7635407148984867,
+      "cv_roc_auc_std": 0.026391452217632557,
+      "cv_average_precision_mean": 0.4112728943503206,
+      "cv_average_precision_std": 0.05710021001550206,
+      "test": {
+        "threshold": 0.5,
+        "tn": 713,
+        "fp": 2,
+        "fn": 67,
+        "tp": 18,
+        "accuracy": 0.91375,
+        "precision": 0.9,
+        "recall": 0.21176470588235294,
+        "f1": 0.34285714285714286,
+        "roc_auc": 0.7891567256273139
+      },
+      "train_roc_auc": 0.7876699855540414,
+      "overfit_gap": 0.024129270655554702,
+      "overfits": false
+    },
+    "random forest": {
+      "cv_roc_auc_mean": 0.7413948077291372,
+      "cv_roc_auc_std": 0.023364398764484935,
+      "cv_average_precision_mean": 0.37952619641912577,
+      "cv_average_precision_std": 0.04569132559836488,
+      "test": {
+        "threshold": 0.5,
+        "tn": 714,
+        "fp": 1,
+        "fn": 68,
+        "tp": 17,
+        "accuracy": 0.91375,
+        "precision": 0.9444444444444444,
+        "recall": 0.2,
+        "f1": 0.3300970873786408,
+        "roc_auc": 0.7482764294529001
+      },
+      "train_roc_auc": 1.0,
+      "overfit_gap": 0.25860519227086276,
+      "overfits": true,
+      "oob_score": 0.905
+    },
+    "XGBoost": {
+      "cv_roc_auc_mean": 0.7066049463322163,
+      "cv_roc_auc_std": 0.0313473845308401,
+      "cv_average_precision_mean": 0.3285341846261899,
+      "cv_average_precision_std": 0.060729705659262195,
+      "test": {
+        "threshold": 0.5,
+        "tn": 705,
+        "fp": 10,
+        "fn": 67,
+        "tp": 18,
+        "accuracy": 0.90375,
+        "precision": 0.6428571428571429,
+        "recall": 0.21176470588235294,
+        "f1": 0.3185840707964602,
+        "roc_auc": 0.6917976141505553
+      },
+      "train_roc_auc": 1.0,
+      "overfit_gap": 0.29339505366778373,
+      "overfits": true
     }
   }
 }

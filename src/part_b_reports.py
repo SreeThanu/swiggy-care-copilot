@@ -139,6 +139,52 @@ def baseline_section(train):
     ]
 
 
+# ---------------------------------------------------------------- ensembles
+def comparison_table(models):
+    """Test metrics plus cross-validated ROC AUC for a dict of model summaries."""
+    rows = {}
+    for name, summary in models.items():
+        row = metric_row(summary["test"])
+        row["CV ROC AUC mean"] = summary["cv_roc_auc_mean"]
+        row["CV ROC AUC std"] = summary["cv_roc_auc_std"]
+        rows[name] = row
+    return pd.DataFrame(rows).T
+
+
+def overfit_sentence(name, summary, gap_limit):
+    gap = summary["overfit_gap"]
+    verdict = (f"suggests overfitting: the training score is {gap:.4f} above the CV score"
+               if summary["overfits"] else
+               f"does not suggest overfitting: the gap is {gap:+.4f}, within {gap_limit}")
+    return (f"- **{name}**: training ROC AUC {summary['train_roc_auc']:.4f} against CV "
+            f"{summary['cv_roc_auc_mean']:.4f}, which {verdict}.")
+
+
+def ensembles_section(train):
+    untuned = train["untuned"]
+    gap_limit = train["settings"]["overfit_gap"]
+    forest = untuned["random forest"]
+    return [
+        "## 4. Ensembles and cross-validation",
+        "",
+        "Random forest (300 trees, `oob_score=True`) and XGBoost (300 trees, default depth and "
+        "learning rate), both untuned, next to the logistic regression. Test metrics use "
+        "threshold 0.5; the CV columns are 5-fold stratified cross-validation on the training "
+        "part only (`StratifiedKFold(5, shuffle=True, random_state=42)`).",
+        "",
+        markdown_table(comparison_table(untuned), index_label="model", decimals=4),
+        "",
+        f"Overfitting check (training ROC AUC on the whole training part minus CV ROC AUC; a "
+        f"gap above {gap_limit} is called overfitting):",
+        "",
+        *[overfit_sentence(name, summary, gap_limit) for name, summary in untuned.items()],
+        "",
+        f"The random forest's out-of-bag score (accuracy on the trees' unseen rows) is "
+        f"{forest['oob_score']:.4f}.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def modelling_report(seg, train):
     lines = ["# Modelling report (Part B)", "",
@@ -150,6 +196,8 @@ def modelling_report(seg, train):
         lines += split_section(train)
     if "baseline" in train:
         lines += baseline_section(train)
+    if "untuned" in train:
+        lines += ensembles_section(train)
     return "\n".join(lines).rstrip() + "\n"
 
 
