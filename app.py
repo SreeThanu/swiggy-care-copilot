@@ -31,6 +31,8 @@ from datetime import date
 from typing import Literal
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -129,6 +131,15 @@ async def lifespan(application):
 
 
 app = FastAPI(title="Swiggy Care Copilot", version="1.0", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_payload(request: Request, error: RequestValidationError):
+    """Schema errors become HTTP 422 with one entry per invalid field. The
+    documentation link pydantic adds to each entry is left out."""
+    errors = [{key: value for key, value in entry.items() if key not in ("url", "ctx")}
+              for entry in error.errors()]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
 
 @app.exception_handler(Exception)

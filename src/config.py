@@ -50,6 +50,13 @@ SYSTEM_PROMPT = PROMPTS_DIR / "system_prompt.md"
 AGENT_RESULTS = MODELS_DIR / "agent_results.json"
 AGENT_REPORT = DOCS_DIR / "agent_report.md"
 
+# Part F
+API_RESULTS = MODELS_DIR / "api_results.json"
+API_LOG = DOCS_DIR / "api_log.md"
+BATCH_SCORES = PROCESSED_DIR / "orders_risk_scores.csv"
+API_HOST = "127.0.0.1"
+API_PORT = 8000
+
 # Sentence embeddings (Parts C, D and E). Downloaded once from the public
 # Hugging Face hub on first use, then loaded from the local cache.
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
