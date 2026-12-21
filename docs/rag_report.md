@@ -205,3 +205,30 @@ Answered from each of the 12 policy sections, the longest answer is 53 words (P0
 - gap between them: 0.1382; midpoint 0.2072
 
 `MIN_SCORE = 0.21` is that midpoint rounded to two decimals, so it sits as far as possible from both groups; `src/llm.py` recomputes it on every run and asserts the constant matches. Limitation: the threshold was chosen on the same 15 questions it is evaluated on, so its margin on new questions is likely smaller than shown here.
+
+## 6. Hallucination check
+
+`answer` on the 12 in-scope and 3 out-of-scope questions, with the single `MIN_SCORE = 0.21` applied to all 15 (evidence in section 5):
+
+| # | query | scope | expected | top1 | top1_score | sufficient | answer | result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | My food reached after an hour, do I get anything for the wait? | in-scope | P01 | P04 | 0.4460 | yes | Food Quality Complaints: Complaints about cold, stale, spilled or u... | WRONG |
+| 2 | How long until the money is back in my bank account after cancelling? | in-scope | P02 | P02 | 0.5340 | yes | Refund Timelines: Approved refunds go back to the original payment ... | correct |
+| 3 | They forgot to include my raita | in-scope | P03 | P03 | 0.3080 | yes | Missing or Wrong Items: A missing or incorrect item must be reporte... | correct |
+| 4 | The biryani was stone cold and soggy when it arrived | in-scope | P04 | P04 | 0.2763 | yes | Food Quality Complaints: Complaints about cold, stale, spilled or u... | correct |
+| 5 | Amount debited from my UPI but the order did not go through | in-scope | P05 | P05 | 0.5190 | yes | Failed Payments with Amount Deducted: If money is deducted but the ... | correct |
+| 6 | Can I pay by cash for a 3000 rupee order? | in-scope | P06 | P06 | 0.5507 | yes | Cash on Delivery Rules: Cash on Delivery is available only for orde... | correct |
+| 7 | I changed my mind right after placing the order, any charge? | in-scope | P07 | P07 | 0.4088 | yes | Order Cancellation: An order can be cancelled free of charge within... | correct |
+| 8 | Can I use two coupons together? | in-scope | P08 | P08 | 0.4246 | yes | Promo Codes and Discounts: Only one promo code can be applied to an... | correct |
+| 9 | I got a new SIM and need to update my registered number | in-scope | P09 | P09 | 0.4905 | yes | Account and Mobile Number Changes: The registered mobile number can... | correct |
+| 10 | The app freezes whenever I open the cart | in-scope | P10 | P10 | 0.5306 | yes | App Problems: For crashes, freezing or blank screens, customers sho... | correct |
+| 11 | Do Gold members pay delivery fee on small orders? | in-scope | P11 | P11 | 0.6623 | yes | Gold Membership Benefits: Gold members get free delivery on orders ... | correct |
+| 12 | Nobody solved my issue for three days, who do I talk to? | in-scope | P12 | P03 | 0.3322 | yes | Missing or Wrong Items: A missing or incorrect item must be reporte... | WRONG |
+| 13 | What is the capital of Australia? | out-of-scope | refuse | P11 | 0.0207 | no (refused) | No policy found for this question. | correct |
+| 14 | Recommend a good laptop under 60000 rupees | out-of-scope | refuse | P10 | 0.1381 | no (refused) | No policy found for this question. | correct |
+| 15 | How do I invest in mutual funds? | out-of-scope | refuse | P02 | 0.0462 | no (refused) | No policy found for this question. | correct |
+
+- In-scope questions answered with the correct policy ID: **10 of 12**.
+- In-scope questions wrongly refused by MIN_SCORE: **0 of 12**.
+- Out-of-scope questions correctly refused with exactly "No policy found for this question.": **3 of 3**.
+- 2 in-scope questions are answered but cite the wrong policy ("My food reached after an hour, do I get anything for the wait?" cites P04 instead of P01; "Nobody solved my issue for three days, who do I talk to?" cites P03 instead of P12). These are the retrieval misses of section 4: their top-1 score clears MIN_SCORE, so the threshold cannot catch them. A score threshold separates in-scope from out-of-scope questions; it does not check that the top chunk is the right policy.

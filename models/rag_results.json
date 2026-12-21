@@ -1285,5 +1285,180 @@
       "Recommend a good laptop under 60000 rupees": 0.13807445597036433,
       "How do I invest in mutual funds?": 0.0461913865270958
     }
+  },
+  "hallucination_check": {
+    "rows": [
+      {
+        "query": "My food reached after an hour, do I get anything for the wait?",
+        "scope": "in-scope",
+        "expected": "P01",
+        "top1": "P04",
+        "top1_score": 0.4459986091604135,
+        "answer": "Food Quality Complaints: Complaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review. [P04]",
+        "cited": "P04",
+        "refused": false,
+        "correct": false
+      },
+      {
+        "query": "How long until the money is back in my bank account after cancelling?",
+        "scope": "in-scope",
+        "expected": "P02",
+        "top1": "P02",
+        "top1_score": 0.5339589265496388,
+        "answer": "Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
+        "cited": "P02",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "They forgot to include my raita",
+        "scope": "in-scope",
+        "expected": "P03",
+        "top1": "P03",
+        "top1_score": 0.30798785492860414,
+        "answer": "Missing or Wrong Items: A missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers. [P03]",
+        "cited": "P03",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "The biryani was stone cold and soggy when it arrived",
+        "scope": "in-scope",
+        "expected": "P04",
+        "top1": "P04",
+        "top1_score": 0.27628166664892245,
+        "answer": "Food Quality Complaints: Complaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a refund of up to 100 percent of the affected item value and the restaurant is flagged for review. [P04]",
+        "cited": "P04",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "Amount debited from my UPI but the order did not go through",
+        "scope": "in-scope",
+        "expected": "P05",
+        "top1": "P05",
+        "top1_score": 0.5190163109473229,
+        "answer": "Failed Payments with Amount Deducted: If money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference. [P05]",
+        "cited": "P05",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "Can I pay by cash for a 3000 rupee order?",
+        "scope": "in-scope",
+        "expected": "P06",
+        "top1": "P06",
+        "top1_score": 0.5506562646647101,
+        "answer": "Cash on Delivery Rules: Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]",
+        "cited": "P06",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "I changed my mind right after placing the order, any charge?",
+        "scope": "in-scope",
+        "expected": "P07",
+        "top1": "P07",
+        "top1_score": 0.408788407979282,
+        "answer": "Order Cancellation: An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]",
+        "cited": "P07",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "Can I use two coupons together?",
+        "scope": "in-scope",
+        "expected": "P08",
+        "top1": "P08",
+        "top1_score": 0.4246495276459284,
+        "answer": "Promo Codes and Discounts: Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]",
+        "cited": "P08",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "I got a new SIM and need to update my registered number",
+        "scope": "in-scope",
+        "expected": "P09",
+        "top1": "P09",
+        "top1_score": 0.4905378534484248,
+        "answer": "Account and Mobile Number Changes: The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]",
+        "cited": "P09",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "The app freezes whenever I open the cart",
+        "scope": "in-scope",
+        "expected": "P10",
+        "top1": "P10",
+        "top1_score": 0.5306209955528337,
+        "answer": "App Problems: For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]",
+        "cited": "P10",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "Do Gold members pay delivery fee on small orders?",
+        "scope": "in-scope",
+        "expected": "P11",
+        "top1": "P11",
+        "top1_score": 0.6622873259063107,
+        "answer": "Gold Membership Benefits: Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]",
+        "cited": "P11",
+        "refused": false,
+        "correct": true
+      },
+      {
+        "query": "Nobody solved my issue for three days, who do I talk to?",
+        "scope": "in-scope",
+        "expected": "P12",
+        "top1": "P03",
+        "top1_score": 0.33223655733672164,
+        "answer": "Missing or Wrong Items: A missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery, whichever the customer prefers. [P03]",
+        "cited": "P03",
+        "refused": false,
+        "correct": false
+      },
+      {
+        "query": "What is the capital of Australia?",
+        "scope": "out-of-scope",
+        "expected": "refuse",
+        "top1": "P11",
+        "top1_score": 0.020692504930122053,
+        "answer": "No policy found for this question.",
+        "cited": null,
+        "refused": true,
+        "correct": true
+      },
+      {
+        "query": "Recommend a good laptop under 60000 rupees",
+        "scope": "out-of-scope",
+        "expected": "refuse",
+        "top1": "P10",
+        "top1_score": 0.13807445597036433,
+        "answer": "No policy found for this question.",
+        "cited": null,
+        "refused": true,
+        "correct": true
+      },
+      {
+        "query": "How do I invest in mutual funds?",
+        "scope": "out-of-scope",
+        "expected": "refuse",
+        "top1": "P02",
+        "top1_score": 0.0461913865270958,
+        "answer": "No policy found for this question.",
+        "cited": null,
+        "refused": true,
+        "correct": true
+      }
+    ],
+    "in_scope_correct_policy": 10,
+    "in_scope_wrongly_refused": 0,
+    "in_scope_wrong_policy": 2,
+    "in_scope_total": 12,
+    "out_of_scope_refused": 3,
+    "out_of_scope_total": 3
   }
 }

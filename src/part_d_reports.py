@@ -311,6 +311,46 @@ def prompt_section(rag):
     return lines
 
 
+# ------------------------------------------------------- hallucination check
+def hallucination_section(rag):
+    check, min_score = rag["hallucination_check"], rag["min_score"]["value"]
+    table = pd.DataFrame(check["rows"])
+    table.index = range(1, len(table) + 1)
+    table["top1_score"] = table["top1_score"].map(lambda v: f"{v:.4f}")
+    table["sufficient"] = table["refused"].map(lambda r: "no (refused)" if r else "yes")
+    table["result"] = table["correct"].map(lambda c: "correct" if c else "WRONG")
+    table["answer"] = table["answer"].map(lambda a: a if len(a) <= 70 else a[:67] + "...")
+    wrong = [r for r in check["rows"] if r["scope"] == "in-scope" and not r["correct"]]
+    lines = [
+        "## 6. Hallucination check",
+        "",
+        f"`answer` on the 12 in-scope and 3 out-of-scope questions, with the single "
+        f"`MIN_SCORE = {min_score}` applied to all 15 (evidence in section 5):",
+        "",
+        markdown_table(table[["query", "scope", "expected", "top1", "top1_score", "sufficient",
+                              "answer", "result"]], index_label="#"),
+        "",
+        f"- In-scope questions answered with the correct policy ID: "
+        f"**{check['in_scope_correct_policy']} of {check['in_scope_total']}**.",
+        f"- In-scope questions wrongly refused by MIN_SCORE: **{check['in_scope_wrongly_refused']} "
+        f"of {check['in_scope_total']}**.",
+        f"- Out-of-scope questions correctly refused with exactly \"No policy found for this "
+        f"question.\": **{check['out_of_scope_refused']} of {check['out_of_scope_total']}**.",
+    ]
+    if wrong:
+        lines.append(
+            f"- {check['in_scope_wrong_policy']} in-scope "
+            f"question{'s are' if len(wrong) != 1 else ' is'} answered but cite the wrong policy ("
+            + "; ".join(f"\"{r['query']}\" cites {r['cited']} instead of {r['expected']}"
+                        for r in wrong)
+            + "). These are the retrieval misses of section 4: their top-1 score clears "
+              "MIN_SCORE, so the threshold cannot catch them. A score threshold separates "
+              "in-scope from out-of-scope questions; it does not check that the top chunk is "
+              "the right policy.")
+    lines.append("")
+    return lines
+
+
 # ---------------------------------------------------------------------- main
 def rag_report(rag):
     lines = ["# RAG report (Part D)", "",
@@ -326,6 +366,8 @@ def rag_report(rag):
         lines += evaluation_section(rag)
     if "prompt_demo" in rag and "min_score" in rag:
         lines += prompt_section(rag)
+    if "hallucination_check" in rag:
+        lines += hallucination_section(rag)
     return "\n".join(lines).rstrip() + "\n"
 
 

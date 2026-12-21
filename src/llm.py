@@ -14,7 +14,7 @@ import re
 import pandas as pd
 
 from src.config import ORDERS_CLEAN, RAG_RESULTS, SECTION_STORE, SYSTEM_PROMPT
-from src.rag import load_store, retrieve
+from src.rag import EVALUATION_QUESTIONS, load_store, retrieve
 
 NO_POLICY_ANSWER = "No policy found for this question."
 INSUFFICIENT_MARKER = "INSUFFICIENT"
@@ -225,6 +225,42 @@ def demonstrations():
             "max_answer_words": MAX_ANSWER_WORDS}
 
 
+def cited_tag(reply):
+    """The source tag at the end of an answer, or None for a refusal."""
+    match = re.search(r"\[([A-Za-z0-9_-]+)\]$", reply.strip())
+    return match.group(1) if match else None
+
+
+def hallucination_check(in_scope, out_of_scope=OUT_OF_SCOPE_QUESTIONS):
+    """Run answer_details on labelled in-scope (question, policy) pairs and on
+    out-of-scope questions; one row per query."""
+    rows = []
+    for question, correct in in_scope:
+        detail = answer_details(question)
+        rows.append({"query": question, "scope": "in-scope", "expected": correct,
+                     "top1": detail["retrieved"][0], "top1_score": detail["top_score"],
+                     "answer": detail["answer"], "cited": cited_tag(detail["answer"]),
+                     "refused": detail["answer"] == NO_POLICY_ANSWER})
+    for question in out_of_scope:
+        detail = answer_details(question)
+        rows.append({"query": question, "scope": "out-of-scope", "expected": "refuse",
+                     "top1": detail["retrieved"][0], "top1_score": detail["top_score"],
+                     "answer": detail["answer"], "cited": cited_tag(detail["answer"]),
+                     "refused": detail["answer"] == NO_POLICY_ANSWER})
+    for row in rows:
+        row["correct"] = (row["refused"] if row["scope"] == "out-of-scope"
+                          else row["cited"] == row["expected"])
+    inside = [r for r in rows if r["scope"] == "in-scope"]
+    outside = [r for r in rows if r["scope"] == "out-of-scope"]
+    return {"rows": rows,
+            "in_scope_correct_policy": sum(r["correct"] for r in inside),
+            "in_scope_wrongly_refused": sum(r["refused"] for r in inside),
+            "in_scope_wrong_policy": sum(not r["correct"] and not r["refused"] for r in inside),
+            "in_scope_total": len(inside),
+            "out_of_scope_refused": sum(r["refused"] for r in outside),
+            "out_of_scope_total": len(outside)}
+
+
 def main():
     results = json.loads(RAG_RESULTS.read_text(encoding="utf-8"))
     in_scope_rows = results["evaluation"]["semantic, section chunks"]["rows"]
@@ -236,6 +272,9 @@ def main():
                             "out_of_scope": dict(zip(OUT_OF_SCOPE_QUESTIONS, out_scores))}
     print("MIN_SCORE evidence", evidence)
     results["prompt_demo"] = demonstrations()
+    check = hallucination_check(EVALUATION_QUESTIONS)
+    results["hallucination_check"] = check
+    print({k: v for k, v in check.items() if k != "rows"})
     for row in results["prompt_demo"]["cases"]:
         print(row["case"], "->", row["answer"], f"({row['words']} words)")
     print("policy answer words", results["prompt_demo"]["policy_answer_words"])
