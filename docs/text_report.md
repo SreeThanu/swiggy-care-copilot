@@ -131,3 +131,68 @@ Confusion matrix (rows are the true category, columns the predicted one; each ro
 | true: payment_failure | 0 | 0 | 0 | 30 | 0 | 0 | 30 |
 | true: refund_status | 1 | 0 | 0 | 1 | 27 | 1 | 30 |
 | true: wrong_or_missing_item | 0 | 0 | 1 | 0 | 0 | 29 | 30 |
+
+## 5. Classifier 2: sentence embeddings + PyTorch network
+
+The lightly cleaned tickets (`clean_text` tokens joined back together, no stop-word removal or stemming, so the sentence model sees natural word order) are encoded with `all-MiniLM-L6-v2` on the CPU (`src/embeddings.py`, downloaded automatically from the public Hugging Face hub on first use). The code asserts that the embedding matrices have 384 columns: train [720, 384], test [180, 384]. Same split as classifier 1.
+
+Training setup (`TicketMLP` and `train_mlp` in `src/text.py`):
+
+- `nn.Linear(384, 128)` -> `nn.ReLU()` -> `nn.Dropout(0.3)` -> `nn.Linear(128, 6)`, returning raw logits.
+- `nn.CrossEntropyLoss` applied to the raw logits and integer class indices.
+- Optimiser: Adam with learning rate 0.001.
+- 200 epochs, full batch (all 720 training tickets each step), with the five steps in order: `optimiser.zero_grad()`, forward pass, loss, `loss.backward()`, `optimiser.step()`.
+- **Regularization: dropout (0.3)** after the hidden layer. With only 720 training tickets and 384 inputs, a 128-unit layer can memorise the training set; randomly switching off 30% of hidden units each step stops the network relying on a few units and pushes it towards features that generalise.
+- Seeds fixed with `random.seed`, `numpy.random.seed` and `torch.manual_seed` (42), `torch.use_deterministic_algorithms(True)`, CPU only: reruns give identical weights.
+
+Training loss, recorded every 10 epochs (and at epoch 1):
+
+| epoch | training loss |
+| --- | --- |
+| 1 | 1.7929 |
+| 10 | 1.6915 |
+| 20 | 1.5239 |
+| 30 | 1.3012 |
+| 40 | 1.0489 |
+| 50 | 0.7924 |
+| 60 | 0.5848 |
+| 70 | 0.4274 |
+| 80 | 0.3352 |
+| 90 | 0.2650 |
+| 100 | 0.2187 |
+| 110 | 0.1934 |
+| 120 | 0.1670 |
+| 130 | 0.1462 |
+| 140 | 0.1369 |
+| 150 | 0.1264 |
+| 160 | 0.0963 |
+| 170 | 0.0968 |
+| 180 | 0.0876 |
+| 190 | 0.0781 |
+| 200 | 0.0750 |
+
+Evaluation on the test set uses `network.eval()` (dropout off) inside `torch.no_grad()`, so no gradients are computed and no parameters change. Saved to `models/ticket_mlp_v1.pt`.
+
+| category | precision | recall | F1 | test tickets |
+| --- | --- | --- | --- | --- |
+| app_or_account | 0.9375 | 1 | 0.9677 | 30 |
+| food_quality | 1 | 0.9667 | 0.9831 | 30 |
+| late_delivery | 1 | 0.9667 | 0.9831 | 30 |
+| payment_failure | 1 | 1 | 1 | 30 |
+| refund_status | 0.9655 | 0.9333 | 0.9492 | 30 |
+| wrong_or_missing_item | 0.9677 | 1 | 0.9836 | 30 |
+
+**Macro-F1: 0.9778** (accuracy 0.9778).
+
+Confusion matrix (rows are the true category, columns the predicted one; each row sums to that category's test count):
+
+| true \ predicted | app_or_account | food_quality | late_delivery | payment_failure | refund_status | wrong_or_missing_item | row total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| true: app_or_account | 30 | 0 | 0 | 0 | 0 | 0 | 30 |
+| true: food_quality | 0 | 29 | 0 | 0 | 1 | 0 | 30 |
+| true: late_delivery | 1 | 0 | 29 | 0 | 0 | 0 | 30 |
+| true: payment_failure | 0 | 0 | 0 | 30 | 0 | 0 | 30 |
+| true: refund_status | 1 | 0 | 0 | 0 | 28 | 1 | 30 |
+| true: wrong_or_missing_item | 0 | 0 | 0 | 0 | 0 | 30 | 30 |
+
+**Overfitting.** The training loss falls from 1.7929 to 0.0750, rising slightly in only 1 of the 20 intervals between recorded points (dropout makes each step's loss a little noisy), so training converged steadily; training macro-F1 (0.9903) is only 0.0125 above test macro-F1 (0.9778). A gap that small means the network has not memorised the training tickets: what it learned carries over to unseen tickets almost unchanged.

@@ -4,3 +4,6 @@ scikit-learn==1.10.0
 joblib==1.6.0
 xgboost==3.4.1
 nltk==3.10.4
+torch==2.16.0
+sentence-transformers==6.3.0
+transformers==5.27.1

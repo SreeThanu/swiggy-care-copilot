@@ -212,6 +212,72 @@ def tfidf_classifier_section(text):
     ]
 
 
+# ----------------------------------------------------------- neural network
+def mlp_section(text):
+    mlp = text["mlp_classifier"]
+    settings = mlp["settings"]
+    losses = pd.DataFrame(mlp["loss_log"]).set_index("epoch")
+    losses.columns = ["training loss"]
+    first, last = mlp["loss_log"][0], mlp["loss_log"][-1]
+    train_f1, test_f1 = mlp["train"]["macro_f1"], mlp["test"]["macro_f1"]
+    gap = train_f1 - test_f1
+    loss_values = [row["training_loss"] for row in mlp["loss_log"]]
+    upticks = sum(later > earlier for earlier, later in zip(loss_values, loss_values[1:]))
+    train_count = mlp["embedding_shape"]["train"][0]
+    return [
+        "## 5. Classifier 2: sentence embeddings + PyTorch network",
+        "",
+        "The lightly cleaned tickets (`clean_text` tokens joined back together, no stop-word "
+        "removal or stemming, so the sentence model sees natural word order) are encoded with "
+        "`all-MiniLM-L6-v2` on the CPU (`src/embeddings.py`, downloaded automatically from the "
+        "public Hugging Face hub on first use). The code asserts that the embedding matrices "
+        f"have 384 columns: train {mlp['embedding_shape']['train']}, test "
+        f"{mlp['embedding_shape']['test']}. Same split as classifier 1.",
+        "",
+        "Training setup (`TicketMLP` and `train_mlp` in `src/text.py`):",
+        "",
+        f"- `nn.Linear(384, {settings['hidden_dim']})` -> `nn.ReLU()` -> "
+        f"`nn.Dropout({settings['dropout']})` -> `nn.Linear({settings['hidden_dim']}, 6)`, "
+        "returning raw logits.",
+        "- `nn.CrossEntropyLoss` applied to the raw logits and integer class indices.",
+        f"- Optimiser: {settings['optimiser']} with learning rate {settings['learning_rate']}.",
+        f"- {settings['epochs']} epochs, full batch (all {train_count} training tickets each step), with "
+        "the five steps in order: `optimiser.zero_grad()`, forward pass, loss, "
+        "`loss.backward()`, `optimiser.step()`.",
+        f"- **Regularization: dropout ({settings['dropout']})** after the hidden layer. With "
+        f"only {train_count} training tickets and 384 inputs, a {settings['hidden_dim']}-unit layer can memorise the training "
+        f"set; randomly switching off {settings['dropout']:.0%} of hidden units each step stops "
+        "the network relying on "
+        "a few units and pushes it towards features that generalise.",
+        "- Seeds fixed with `random.seed`, `numpy.random.seed` and `torch.manual_seed` (42), "
+        "`torch.use_deterministic_algorithms(True)`, CPU only: reruns give identical weights.",
+        "",
+        f"Training loss, recorded every {settings['loss_every']} epochs (and at epoch 1):",
+        "",
+        markdown_table(losses, index_label="epoch", decimals=4),
+        "",
+        "Evaluation on the test set uses `network.eval()` (dropout off) inside "
+        "`torch.no_grad()`, so no gradients are computed and no parameters change. Saved to "
+        "`models/ticket_mlp_v1.pt`.",
+        "",
+        *classifier_results_lines(mlp["test"], text["categories"]),
+        f"**Overfitting.** The training loss falls from {first['training_loss']:.4f} to "
+        f"{last['training_loss']:.4f}"
+        + (f", rising slightly in only {upticks} of the {len(loss_values) - 1} intervals between "
+           "recorded points (dropout makes each "
+           "step's loss a little noisy), so training converged steadily"
+           if upticks else " at every recorded point, so training converged steadily")
+        + f"; training macro-F1 ({train_f1:.4f}) is only {gap:.4f} above test macro-F1 "
+        f"({test_f1:.4f}). "
+        + ("A gap that small means the network has not memorised the training tickets: what it "
+           "learned carries over to unseen tickets almost unchanged."
+           if gap < 0.05 else
+           "That gap shows some overfitting: the network fits training tickets better than "
+           "new ones."),
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def text_report(text):
     lines = ["# Text report (Part C)", "",
@@ -225,6 +291,8 @@ def text_report(text):
         lines += class_balance_section(text)
     if "tfidf_classifier" in text:
         lines += tfidf_classifier_section(text)
+    if "mlp_classifier" in text:
+        lines += mlp_section(text)
     return "\n".join(lines).rstrip() + "\n"
 
 

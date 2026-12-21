@@ -444,5 +444,295 @@
         ]
       ]
     }
+  },
+  "mlp_classifier": {
+    "embedding_shape": {
+      "train": [
+        720,
+        384
+      ],
+      "test": [
+        180,
+        384
+      ]
+    },
+    "settings": {
+      "hidden_dim": 128,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "epochs": 200,
+      "optimiser": "Adam",
+      "loss_every": 10
+    },
+    "loss_log": [
+      {
+        "epoch": 1,
+        "training_loss": 1.7928574085235596
+      },
+      {
+        "epoch": 10,
+        "training_loss": 1.6914764642715454
+      },
+      {
+        "epoch": 20,
+        "training_loss": 1.5239427089691162
+      },
+      {
+        "epoch": 30,
+        "training_loss": 1.3012053966522217
+      },
+      {
+        "epoch": 40,
+        "training_loss": 1.0488646030426025
+      },
+      {
+        "epoch": 50,
+        "training_loss": 0.7924114465713501
+      },
+      {
+        "epoch": 60,
+        "training_loss": 0.5848314166069031
+      },
+      {
+        "epoch": 70,
+        "training_loss": 0.42742690443992615
+      },
+      {
+        "epoch": 80,
+        "training_loss": 0.33515700697898865
+      },
+      {
+        "epoch": 90,
+        "training_loss": 0.26497146487236023
+      },
+      {
+        "epoch": 100,
+        "training_loss": 0.21871580183506012
+      },
+      {
+        "epoch": 110,
+        "training_loss": 0.19339658319950104
+      },
+      {
+        "epoch": 120,
+        "training_loss": 0.1669536978006363
+      },
+      {
+        "epoch": 130,
+        "training_loss": 0.14619795978069305
+      },
+      {
+        "epoch": 140,
+        "training_loss": 0.1369454562664032
+      },
+      {
+        "epoch": 150,
+        "training_loss": 0.12644927203655243
+      },
+      {
+        "epoch": 160,
+        "training_loss": 0.09632476419210434
+      },
+      {
+        "epoch": 170,
+        "training_loss": 0.09677450358867645
+      },
+      {
+        "epoch": 180,
+        "training_loss": 0.08755404502153397
+      },
+      {
+        "epoch": 190,
+        "training_loss": 0.07805249840021133
+      },
+      {
+        "epoch": 200,
+        "training_loss": 0.07499373704195023
+      }
+    ],
+    "train": {
+      "per_class": {
+        "app_or_account": {
+          "precision": 0.9916666666666667,
+          "recall": 0.9916666666666667,
+          "f1": 0.9916666666666667,
+          "support": 120
+        },
+        "food_quality": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 120
+        },
+        "late_delivery": {
+          "precision": 0.975,
+          "recall": 0.975,
+          "f1": 0.975,
+          "support": 120
+        },
+        "payment_failure": {
+          "precision": 1.0,
+          "recall": 0.9916666666666667,
+          "f1": 0.99581589958159,
+          "support": 120
+        },
+        "refund_status": {
+          "precision": 0.9836065573770492,
+          "recall": 1.0,
+          "f1": 0.9917355371900827,
+          "support": 120
+        },
+        "wrong_or_missing_item": {
+          "precision": 0.9915966386554622,
+          "recall": 0.9833333333333333,
+          "f1": 0.9874476987447699,
+          "support": 120
+        }
+      },
+      "macro_f1": 0.9902776336971849,
+      "accuracy": 0.9902777777777778,
+      "confusion_matrix": [
+        [
+          119,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          120,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          117,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          119,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          120,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          0,
+          118
+        ]
+      ]
+    },
+    "test": {
+      "per_class": {
+        "app_or_account": {
+          "precision": 0.9375,
+          "recall": 1.0,
+          "f1": 0.967741935483871,
+          "support": 30
+        },
+        "food_quality": {
+          "precision": 1.0,
+          "recall": 0.9666666666666667,
+          "f1": 0.9830508474576272,
+          "support": 30
+        },
+        "late_delivery": {
+          "precision": 1.0,
+          "recall": 0.9666666666666667,
+          "f1": 0.9830508474576272,
+          "support": 30
+        },
+        "payment_failure": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 30
+        },
+        "refund_status": {
+          "precision": 0.9655172413793104,
+          "recall": 0.9333333333333333,
+          "f1": 0.9491525423728814,
+          "support": 30
+        },
+        "wrong_or_missing_item": {
+          "precision": 0.967741935483871,
+          "recall": 1.0,
+          "f1": 0.9836065573770492,
+          "support": 30
+        }
+      },
+      "macro_f1": 0.9777671216915094,
+      "accuracy": 0.9777777777777777,
+      "confusion_matrix": [
+        [
+          30,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          29,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          29,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          30,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          30
+        ]
+      ]
+    }
   }
 }

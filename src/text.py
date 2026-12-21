@@ -10,9 +10,14 @@ import math
 import re
 from collections import Counter
 
+import random
+
 import joblib
+import numpy as np
 import pandas as pd
+import torch
 from nltk.stem import PorterStemmer
+from torch import nn
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -21,9 +26,19 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
-from src.config import RANDOM_STATE, TEXT_RESULTS, TICKET_TFIDF_MODEL, TICKETS_RAW
+from src.config import (
+    EMBEDDING_DIM, RANDOM_STATE, TEXT_RESULTS, TICKET_MLP_MODEL, TICKET_TFIDF_MODEL, TICKETS_RAW,
+)
+from src.embeddings import embed_texts
 
 TEST_SIZE = 0.20
+
+# Neural network settings (classifier 2).
+MLP_HIDDEN = 128
+MLP_DROPOUT = 0.3
+MLP_LEARNING_RATE = 0.001       # Adam
+MLP_EPOCHS = 200
+LOSS_EVERY = 10
 
 # Regular expressions for clean_text. Order references go first, before the
 # hashtag and digit rules could break "order #ORD000123" into pieces.
@@ -184,6 +199,71 @@ def classification_summary(true_labels, predicted_labels, categories):
     }
 
 
+# ------------------------------------------------- embeddings + neural network
+class TicketMLP(nn.Module):
+    """Two linear layers with a ReLU between them and dropout for
+    regularization; outputs raw logits (CrossEntropyLoss applies softmax)."""
+
+    def __init__(self, input_dim=EMBEDDING_DIM, hidden_dim=MLP_HIDDEN, classes=6,
+                 dropout=MLP_DROPOUT):
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Linear(input_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, classes),
+        )
+
+    def forward(self, inputs):
+        return self.layers(inputs)
+
+
+def light_clean(text):
+    """clean_text tokens joined back into a sentence (no stop-word removal or
+    stemming), the input for the sentence-embedding model."""
+    return " ".join(clean_text(text))
+
+
+def set_seeds(seed=RANDOM_STATE):
+    """Fix every random source used in training so results reproduce on CPU."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.use_deterministic_algorithms(True)
+
+
+def train_mlp(train_vectors, train_labels, categories):
+    """Train TicketMLP full-batch for MLP_EPOCHS epochs with the five-step loop.
+    Returns the network and the training loss recorded every LOSS_EVERY epochs."""
+    set_seeds()
+    network = TicketMLP(classes=len(categories))
+    loss_function = nn.CrossEntropyLoss()           # raw logits + integer class indices
+    optimiser = torch.optim.Adam(network.parameters(), lr=MLP_LEARNING_RATE)
+    inputs = torch.tensor(train_vectors, dtype=torch.float32)
+    targets = torch.tensor(train_labels, dtype=torch.long)
+    loss_log = []
+    network.train()
+    for epoch in range(1, MLP_EPOCHS + 1):
+        optimiser.zero_grad()                       # 1. clear gradients
+        logits = network(inputs)                    # 2. forward pass
+        loss = loss_function(logits, targets)       # 3. loss
+        loss.backward()                             # 4. backward pass
+        optimiser.step()                            # 5. parameter update
+        if epoch == 1 or epoch % LOSS_EVERY == 0:
+            loss_log.append({"epoch": epoch, "training_loss": float(loss.item())})
+    return network, loss_log
+
+
+def mlp_predict(network, vectors):
+    """Predicted class index and softmax confidence, in evaluation mode with
+    no gradient tracking (dropout off, no parameter updates)."""
+    network.eval()
+    with torch.no_grad():
+        probabilities = torch.softmax(network(torch.tensor(vectors, dtype=torch.float32)), dim=1)
+    confidence, index = probabilities.max(dim=1)
+    return index.numpy(), confidence.numpy()
+
+
 def read_ticket_texts(path=TICKETS_RAW):
     """The tickets file as a DataFrame (ticket_id, order_id, ticket_text, category)."""
     return pd.read_csv(path)
@@ -253,6 +333,33 @@ def main():
         "test": classification_summary(test_tickets["category"], tfidf_predictions, categories),
     }
     print("TF-IDF + LR macro-F1", round(results["tfidf_classifier"]["test"]["macro_f1"], 4))
+
+    # Task 5: classifier 2, MiniLM sentence embeddings + PyTorch network
+    train_vectors = embed_texts(train_tickets["ticket_text"].map(light_clean))
+    test_vectors = embed_texts(test_tickets["ticket_text"].map(light_clean))
+    assert train_vectors.shape[1] == EMBEDDING_DIM and test_vectors.shape[1] == EMBEDDING_DIM, \
+        "embedding matrix must have 384 columns"
+    label_index = {category: index for index, category in enumerate(categories)}
+    network, loss_log = train_mlp(train_vectors, train_tickets["category"].map(label_index).to_numpy(),
+                                  categories)
+    torch.save({"state_dict": network.state_dict(), "categories": categories,
+                "hidden_dim": MLP_HIDDEN, "dropout": MLP_DROPOUT}, TICKET_MLP_MODEL)
+    train_index, _ = mlp_predict(network, train_vectors)
+    test_index, _ = mlp_predict(network, test_vectors)
+    results["mlp_classifier"] = {
+        "embedding_shape": {"train": list(train_vectors.shape), "test": list(test_vectors.shape)},
+        "settings": {"hidden_dim": MLP_HIDDEN, "dropout": MLP_DROPOUT,
+                     "learning_rate": MLP_LEARNING_RATE, "epochs": MLP_EPOCHS,
+                     "optimiser": "Adam", "loss_every": LOSS_EVERY},
+        "loss_log": loss_log,
+        "train": classification_summary(train_tickets["category"],
+                                        [categories[i] for i in train_index], categories),
+        "test": classification_summary(test_tickets["category"],
+                                       [categories[i] for i in test_index], categories),
+    }
+    mlp = results["mlp_classifier"]
+    print("MLP losses", [(row["epoch"], round(row["training_loss"], 4)) for row in loss_log])
+    print("MLP macro-F1 train", round(mlp["train"]["macro_f1"], 4), "test", round(mlp["test"]["macro_f1"], 4))
     TEXT_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 
