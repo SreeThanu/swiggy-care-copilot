@@ -10,7 +10,7 @@ import re
 
 import pandas as pd
 
-from src.config import RAG_REPORT, RAG_RESULTS
+from src.config import RAG_REPORT, RAG_RESULTS, SECTION_STORE
 from src.reporting import markdown_table
 
 
@@ -351,6 +351,37 @@ def hallucination_section(rag):
     return lines
 
 
+# ---------------------------------------------------------- RAG vs training
+def rag_versus_finetuning_section(rag):
+    store_lines = SECTION_STORE.read_text(encoding="utf-8").splitlines()
+    p01 = next(e for e in map(json.loads, store_lines) if e["chunk_id"] == "P01")
+    limits = sorted({int(m) for m in re.findall(r"(\d+) minutes or more", p01["text"])})
+    limit_text = " and ".join(f"{m}-minute" for m in limits)
+    return [
+        "## 7. RAG versus fine-tuning",
+        "",
+        f"1. Care policies change: if the P01 delay limits ({limit_text}) or credit amounts move, "
+        "only `policies.md` has to be edited and `python -m src.rag` re-run to re-embed its "
+        f"{len(rag['section_chunks'])} sections.",
+        "2. A fine-tuned model would hold the old limits inside its weights and keep quoting them "
+        "until it is retrained, re-evaluated and redeployed, and nothing shows which rule it used.",
+        "3. Retrieval quotes the current text and cites its policy ID, so every answer can be "
+        "checked against the handbook line it came from.",
+        "4. Retraining needs many labelled question-answer pairs per policy; retrieval needs none, "
+        "only the handbook itself.",
+        "5. Retrieval can also refuse: when no section scores above MIN_SCORE it says so instead "
+        "of inventing a rule, which a fine-tuned generator does not do by default.",
+        "6. A trained model is the better tool for refund-risk prediction (Part B): the answer is "
+        "a probability learned from patterns across thousands of past orders, not a sentence any "
+        "document contains.",
+        "7. The same holds for ticket routing (Part C): mapping free text to a ticket category "
+        "is learned from labelled tickets, and there is no handbook passage to retrieve for it.",
+        "8. So the project uses retrieval for rules that change and trained models for "
+        "predictions learned from data.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def rag_report(rag):
     lines = ["# RAG report (Part D)", "",
@@ -368,6 +399,8 @@ def rag_report(rag):
         lines += prompt_section(rag)
     if "hallucination_check" in rag:
         lines += hallucination_section(rag)
+    if "section_chunks" in rag and SECTION_STORE.exists():
+        lines += rag_versus_finetuning_section(rag)
     return "\n".join(lines).rstrip() + "\n"
 
 
