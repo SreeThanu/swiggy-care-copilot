@@ -331,5 +331,254 @@
       }
     ],
     "cheapest": 0.2
+  },
+  "regularization": {
+    "alpha": 1.0,
+    "solver": "saga",
+    "L2": {
+      "zero_coefficients": 0,
+      "test_roc_auc": 0.7891238173591115
+    },
+    "L1": {
+      "zero_coefficients": 7,
+      "test_roc_auc": 0.7911970382558617
+    },
+    "coefficients": {
+      "order_hour": {
+        "L2": 0.042799094678981846,
+        "L1": 0.04057056322888284
+      },
+      "items_count": {
+        "L2": 0.16726513218616484,
+        "L1": 0.15866098510873447
+      },
+      "order_value_inr": {
+        "L2": -0.1086018363475844,
+        "L1": -0.0670969493832668
+      },
+      "delivery_distance_km": {
+        "L2": 0.2066933920592336,
+        "L1": 0.132030991636256
+      },
+      "promised_eta_min": {
+        "L2": -0.16862239904680773,
+        "L1": 0.0
+      },
+      "actual_delivery_min": {
+        "L2": 0.46069358115556325,
+        "L1": 0.16063784666249153
+      },
+      "restaurant_rating": {
+        "L2": -0.47070452960348746,
+        "L1": -0.4665892862063214
+      },
+      "customer_age": {
+        "L2": 0.013738977454838904,
+        "L1": 0.010319731275195351
+      },
+      "customer_tenure_days": {
+        "L2": -0.08773492412065409,
+        "L1": -0.06170364399430419
+      },
+      "orders_last_90d": {
+        "L2": -0.26739753634665114,
+        "L1": -0.20548020295522637
+      },
+      "avg_order_value_inr": {
+        "L2": 0.11487683540221214,
+        "L1": 0.04815801302277383
+      },
+      "is_high_value_order": {
+        "L2": -0.05582750108421117,
+        "L1": -0.05475743343993912
+      },
+      "order_month": {
+        "L2": 0.04236160725267373,
+        "L1": 0.03788887375053661
+      },
+      "order_dayofweek": {
+        "L2": 0.02877677115082251,
+        "L1": 0.010342397562355119
+      },
+      "is_weekend": {
+        "L2": -0.048794212397910326,
+        "L1": -0.029785712175770286
+      },
+      "delay_min": {
+        "L2": 0.6555141954264389,
+        "L1": 0.9318021848239568
+      },
+      "delay_ratio": {
+        "L2": 0.04831913282666239,
+        "L1": 0.01731005292713319
+      },
+      "value_per_item": {
+        "L2": 0.016615612547252103,
+        "L1": 0.0
+      },
+      "distance_band_code": {
+        "L2": -0.23728297502165294,
+        "L1": -0.1775052013035421
+      },
+      "membership_level_code": {
+        "L2": 0.07420194670302029,
+        "L1": 0.034920863615108454
+      },
+      "city_tier_metro": {
+        "L2": 0.011555587438473937,
+        "L1": 0.011366291336765724
+      },
+      "city_tier_tier_2": {
+        "L2": -0.011555587438464335,
+        "L1": -0.01136629133677333
+      },
+      "cuisine_category_north_indian": {
+        "L2": 0.010576582020272814,
+        "L1": 0.0
+      },
+      "cuisine_category_south_indian": {
+        "L2": -0.03440867289459966,
+        "L1": -0.037312007265122606
+      },
+      "cuisine_category_biryani": {
+        "L2": -0.05053453304759031,
+        "L1": -0.05355538501848522
+      },
+      "cuisine_category_fast_food": {
+        "L2": 0.052557531080850775,
+        "L1": 0.040757274162168664
+      },
+      "cuisine_category_desserts": {
+        "L2": -0.04169977646225492,
+        "L1": -0.04353259744105396
+      },
+      "cuisine_category_chinese": {
+        "L2": 0.05338433670478776,
+        "L1": 0.04271793137164556
+      },
+      "payment_mode_upi": {
+        "L2": -0.10726197617204372,
+        "L1": -0.17134209308808548
+      },
+      "payment_mode_card": {
+        "L2": 0.05386559918264638,
+        "L1": 0.0
+      },
+      "payment_mode_cash_on_delivery": {
+        "L2": 0.05520925225094965,
+        "L1": 0.0022034481041029656
+      },
+      "payment_mode_wallet": {
+        "L2": 0.03886707005364699,
+        "L1": 0.0
+      },
+      "weather_clear": {
+        "L2": 0.013843160158427164,
+        "L1": 0.01161335621771952
+      },
+      "weather_rain": {
+        "L2": -0.01384316015842056,
+        "L1": -0.01161335621769526
+      },
+      "segment_0": {
+        "L2": 0.08440692801632825,
+        "L1": 0.0
+      },
+      "segment_1": {
+        "L2": -0.006065389554917799,
+        "L1": 0.0
+      },
+      "segment_2": {
+        "L2": -0.10123785154140758,
+        "L1": -0.12290101888236624
+      }
+    },
+    "removed_by_l1": [
+      "promised_eta_min",
+      "value_per_item",
+      "cuisine_category_north_indian",
+      "payment_mode_card",
+      "payment_mode_wallet",
+      "segment_0",
+      "segment_1"
+    ]
+  },
+  "importance": {
+    "model": "tuned random forest",
+    "oob_score_untuned": 0.905,
+    "oob_score_tuned": 0.9040625,
+    "permutation_repeats": 10,
+    "rows": [
+      {
+        "feature": "delay_min",
+        "impurity_importance": 0.41782488945567653,
+        "permutation_mean": 0.041294940353763895,
+        "permutation_std": 0.015860459072933018,
+        "no_real_signal": false
+      },
+      {
+        "feature": "delay_ratio",
+        "impurity_importance": 0.2531224349962871,
+        "permutation_mean": 0.0567486631016043,
+        "permutation_std": 0.01956184449171931,
+        "no_real_signal": false
+      },
+      {
+        "feature": "actual_delivery_min",
+        "impurity_importance": 0.16301735102346535,
+        "permutation_mean": 0.011960510078157172,
+        "permutation_std": 0.005244092585233573,
+        "no_real_signal": false
+      },
+      {
+        "feature": "restaurant_rating",
+        "impurity_importance": 0.06020651636781747,
+        "permutation_mean": 0.01879884821061295,
+        "permutation_std": 0.008193673899738694,
+        "no_real_signal": false
+      },
+      {
+        "feature": "value_per_item",
+        "impurity_importance": 0.015404710749793786,
+        "permutation_mean": -0.00020896750308513345,
+        "permutation_std": 0.0013568636086310549,
+        "no_real_signal": true
+      },
+      {
+        "feature": "promised_eta_min",
+        "impurity_importance": 0.014491514973069646,
+        "permutation_mean": -0.0015187165775400802,
+        "permutation_std": 0.0015711940563456167,
+        "no_real_signal": true
+      },
+      {
+        "feature": "order_hour",
+        "impurity_importance": 0.011025424225115222,
+        "permutation_mean": -0.0012488687782805207,
+        "permutation_std": 0.0010024187463693055,
+        "no_real_signal": true
+      },
+      {
+        "feature": "delivery_distance_km",
+        "impurity_importance": 0.010718276738613374,
+        "permutation_mean": -0.001740847387906219,
+        "permutation_std": 0.0016691143704913667,
+        "no_real_signal": true
+      },
+      {
+        "feature": "avg_order_value_inr",
+        "impurity_importance": 0.0074588604235358985,
+        "permutation_mean": -9.872480460693112e-06,
+        "permutation_std": 0.001176032113161536,
+        "no_real_signal": true
+      },
+      {
+        "feature": "items_count",
+        "impurity_importance": 0.007414662256181508,
+        "permutation_mean": 0.0003652817770465111,
+        "permutation_std": 0.0006037478993184429,
+        "no_real_signal": true
+      }
+    ]
   }
 }

@@ -322,6 +322,92 @@ def threshold_section(train):
     ]
 
 
+# ------------------------------------------------------------ interpretation
+# Columns that describe how late the order was or how good the restaurant is:
+# the operational causes a care manager would expect to drive refunds.
+DELIVERY_AND_QUALITY_FEATURES = {"delay_min", "delay_ratio", "actual_delivery_min",
+                                 "restaurant_rating"}
+
+
+def code_list(names):
+    return ", ".join(f"`{name}`" for name in names) if names else "none"
+
+
+def regularization_section(train):
+    reg = train["regularization"]
+    coefficients = pd.DataFrame(reg["coefficients"]).T
+    removed = reg["removed_by_l1"]
+    removed_table = coefficients.loc[removed] if removed else coefficients.head(0)
+    summary = pd.DataFrame({name: {"coefficients": len(coefficients),
+                                   "exactly zero": reg[name]["zero_coefficients"],
+                                   "test ROC AUC": reg[name]["test_roc_auc"]}
+                            for name in ["L2", "L1"]}).T
+
+    imp = train["importance"]
+    rows = pd.DataFrame(imp["rows"]).set_index("feature")
+    top_names = list(rows.index)
+    leaders = [name for name in top_names[:4] if name in DELIVERY_AND_QUALITY_FEATURES]
+    no_signal = [name for name in top_names if rows.loc[name, "no_real_signal"]]
+    with_signal = [name for name in top_names if not rows.loc[name, "no_real_signal"]]
+    table = rows[["impurity_importance", "permutation_mean", "permutation_std", "no_real_signal"]]
+    table.columns = ["impurity importance", "permutation importance (mean ROC AUC drop)",
+                     "permutation std", "no real signal"]
+
+    business_sense = (
+        f"Yes: the top of the list ({code_list(leaders)}) is how late the order was and how good "
+        "the restaurant is, the operational failures that make customers ask for money back."
+        + (" Customer descriptors (age, city tier) are not in the top ten, which fits a refund "
+           "being triggered by what went wrong with this order rather than by who ordered it."
+           if not any(name == "customer_age" or name.startswith("city_tier") for name in top_names)
+           else "")
+        if len(leaders) >= 3 else
+        f"Only partly: the top features are {code_list(top_names[:4])}, and not all of them are "
+        "plausible operational causes of a refund."
+    )
+    return [
+        "## 7. Regularization and interpretation",
+        "",
+        f"### L1 versus L2 logistic regression",
+        "",
+        f"Same standardised training data and the same strength `alpha={reg['alpha']}` (the "
+        f"default, equivalent to `C=1`) for both, solver **`{reg['solver']}`**. In scikit-learn "
+        "1.10 the penalty is set with `l1_ratio` (0 = L2, 1 = L1); the default `lbfgs` cannot "
+        "fit L1 and `liblinear` is deprecated in this version, so `saga` is used for both.",
+        "",
+        markdown_table(summary, index_label="penalty", decimals=4),
+        "",
+        f"L1 sets {len(removed)} coefficients exactly to zero, removing {code_list(removed)}. "
+        "L2 shrinks coefficients but leaves every one non-zero.",
+        "",
+        markdown_table(removed_table, index_label="feature removed by L1", decimals=4),
+        "",
+        "L1 removing a feature means it adds little once the others are known, not that it is "
+        "useless on its own: correlated columns are the first to go"
+        + (" (for example `promised_eta_min`, whose information `delay_ratio` and "
+           "`delivery_distance_km` already carry)." if "promised_eta_min" in removed else "."),
+        "",
+        "### Random forest importance",
+        "",
+        f"Out-of-bag score (accuracy on each tree's unseen training rows): "
+        f"{imp['oob_score_tuned']:.4f} for the tuned random forest, "
+        f"{imp['oob_score_untuned']:.4f} for the untuned one. The importances below are for the "
+        f"tuned random forest. Permutation importance is measured on the test set with "
+        f"`scoring=\"roc_auc\"` and {imp['permutation_repeats']} repeats, for reporting only; "
+        "nothing is chosen from it.",
+        "",
+        markdown_table(table, index_label="feature", decimals=4),
+        "",
+        f"**Do the top features make business sense?** {business_sense}",
+        "",
+        f"**No real signal** (mean permutation importance not more than two standard deviations "
+        f"above zero): {code_list(no_signal)}. Shuffling them does not lower test ROC AUC, so "
+        "their impurity importance comes from the forest splitting on many-valued numeric "
+        "columns, not from information about refunds. The features that do carry signal are "
+        f"{code_list(with_signal)}.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def modelling_report(seg, train):
     lines = ["# Modelling report (Part B)", "",
@@ -339,6 +425,8 @@ def modelling_report(seg, train):
         lines += tuning_section(train)
     if "threshold" in train:
         lines += threshold_section(train)
+    if "regularization" in train:
+        lines += regularization_section(train)
     return "\n".join(lines).rstrip() + "\n"
 
 

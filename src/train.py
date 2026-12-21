@@ -15,6 +15,7 @@ from sklearn.metrics import (
     accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score,
 )
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
 from sklearn.model_selection import (
     GridSearchCV, ParameterGrid, RandomizedSearchCV, StratifiedKFold, cross_validate,
     train_test_split,
@@ -56,6 +57,15 @@ XGBOOST_N_ITER = 30
 CANDIDATE_THRESHOLDS = [0.2, 0.3, 0.4, 0.5]
 FALSE_POSITIVE_COST_INR = 15    # a proactive check on an order that would not have been refunded
 FALSE_NEGATIVE_COST_INR = 120   # a refund that was not prevented
+
+# Regularization comparison. scikit-learn 1.10 sets the penalty with l1_ratio
+# (0 = L2, 1 = L1) and its strength with alpha (C is deprecated). The default
+# lbfgs solver cannot fit L1, and liblinear is deprecated in 1.10, so both
+# fits use saga at the same strength.
+REGULARIZATION_ALPHA = 1.0
+REGULARIZATION_SOLVER = "saga"
+TOP_FEATURES = 10
+PERMUTATION_REPEATS = 10
 
 # Identifiers, the target and the text label distance_band (its ordinal code
 # distance_band_code is kept) never enter the model. segment is replaced by
@@ -236,6 +246,58 @@ def cheapest_threshold(rows):
     return min(rows, key=lambda row: (row["cost_inr"], row["threshold"]))["threshold"]
 
 
+# ------------------------------------------------------------ interpretation
+def regularized_logistic(l1_ratio):
+    """Standardised logistic regression with an L2 (l1_ratio=0) or L1
+    (l1_ratio=1) penalty of strength REGULARIZATION_ALPHA."""
+    return Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", LogisticRegression(alpha=REGULARIZATION_ALPHA, l1_ratio=l1_ratio,
+                                     solver=REGULARIZATION_SOLVER, max_iter=10000,
+                                     random_state=RANDOM_STATE)),
+    ])
+
+
+def compare_regularization(x_train, y_train, x_test, y_test):
+    """Fit L2 and L1 logistic regression; count exactly-zero coefficients and
+    list the features L1 removes."""
+    summary = {"alpha": REGULARIZATION_ALPHA, "solver": REGULARIZATION_SOLVER}
+    coefficients = {}
+    for name, l1_ratio in [("L2", 0.0), ("L1", 1.0)]:
+        pipeline = regularized_logistic(l1_ratio).fit(x_train, y_train)
+        coefficients[name] = pd.Series(pipeline[-1].coef_[0], index=x_train.columns)
+        summary[name] = {
+            "zero_coefficients": int((coefficients[name] == 0).sum()),
+            "test_roc_auc": float(roc_auc_score(y_test, refund_probabilities(pipeline, x_test))),
+        }
+    summary["coefficients"] = pd.DataFrame(coefficients).to_dict(orient="index")
+    summary["removed_by_l1"] = [f for f in x_train.columns
+                                if coefficients["L1"][f] == 0 and coefficients["L2"][f] != 0]
+    return summary
+
+
+def feature_importances(forest, x_test, y_test):
+    """Impurity importance (top TOP_FEATURES) and permutation importance on
+    the test set with scoring="roc_auc" for those same features (reporting
+    only). A feature carries no real signal when its mean permutation
+    importance is not more than two standard deviations above zero."""
+    impurity = pd.Series(forest.feature_importances_, index=x_test.columns)
+    top = impurity.sort_values(ascending=False).head(TOP_FEATURES)
+    permutation = permutation_importance(forest, x_test, y_test, scoring="roc_auc",
+                                         n_repeats=PERMUTATION_REPEATS,
+                                         random_state=RANDOM_STATE, n_jobs=1)
+    columns = list(x_test.columns)
+    rows = []
+    for feature, importance in top.items():
+        position = columns.index(feature)
+        mean = float(permutation.importances_mean[position])
+        std = float(permutation.importances_std[position])
+        rows.append({"feature": feature, "impurity_importance": float(importance),
+                     "permutation_mean": mean, "permutation_std": std,
+                     "no_real_signal": bool(mean - 2 * std <= 0)})
+    return rows
+
+
 def main():
     order_model = pd.read_csv(ORDERS_MODEL)
     segmenter = joblib.load(SEGMENTER)
@@ -325,6 +387,21 @@ def main():
     for row in cost_rows:
         print(f"threshold {row['threshold']}: FP {row['fp']} FN {row['fn']} cost INR {row['cost_inr']}")
     print("cheapest threshold", results["threshold"]["cheapest"])
+
+    # Task 7: regularization and interpretation. The importances use the
+    # tuned random forest, the forest the project would actually keep.
+    results["regularization"] = compare_regularization(x_train, y_train, x_test, y_test)
+    results["importance"] = {
+        "model": "tuned random forest",
+        "oob_score_untuned": results["untuned"]["random forest"]["oob_score"],
+        "oob_score_tuned": results["tuning"]["tuned random forest"]["oob_score"],
+        "permutation_repeats": PERMUTATION_REPEATS,
+        "rows": feature_importances(forest_search.best_estimator_, x_test, y_test),
+    }
+    regularization = results["regularization"]
+    print(f"zeros: L2 {regularization['L2']['zero_coefficients']}, "
+          f"L1 {regularization['L1']['zero_coefficients']}; removed {regularization['removed_by_l1']}")
+    print(pd.DataFrame(results["importance"]["rows"]).round(4).to_string(index=False))
 
     TRAIN_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 

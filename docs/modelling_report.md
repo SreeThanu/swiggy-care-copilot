@@ -148,3 +148,49 @@ Champion: tuned XGBoost. Each false positive costs INR 15 (a proactive check on 
 Because a missed refund costs 8 times as much as an unnecessary check, flagging pays off for any order whose refund probability is above 15 / (15 + 120) = 0.111, below every candidate, so the lowest candidate threshold is the cheapest.
 
 **Limitation:** this threshold was chosen on the test set, as the brief specifies, so the test cost at that threshold is an optimistic estimate of the cost on new orders; a cleaner choice would use cross-validated predictions on the training part.
+
+## 7. Regularization and interpretation
+
+### L1 versus L2 logistic regression
+
+Same standardised training data and the same strength `alpha=1.0` (the default, equivalent to `C=1`) for both, solver **`saga`**. In scikit-learn 1.10 the penalty is set with `l1_ratio` (0 = L2, 1 = L1); the default `lbfgs` cannot fit L1 and `liblinear` is deprecated in this version, so `saga` is used for both.
+
+| penalty | coefficients | exactly zero | test ROC AUC |
+| --- | --- | --- | --- |
+| L2 | 37 | 0 | 0.7891 |
+| L1 | 37 | 7 | 0.7912 |
+
+L1 sets 7 coefficients exactly to zero, removing `promised_eta_min`, `value_per_item`, `cuisine_category_north_indian`, `payment_mode_card`, `payment_mode_wallet`, `segment_0`, `segment_1`. L2 shrinks coefficients but leaves every one non-zero.
+
+| feature removed by L1 | L2 | L1 |
+| --- | --- | --- |
+| promised_eta_min | -0.1686 | 0 |
+| value_per_item | 0.0166 | 0 |
+| cuisine_category_north_indian | 0.0106 | 0 |
+| payment_mode_card | 0.0539 | 0 |
+| payment_mode_wallet | 0.0389 | 0 |
+| segment_0 | 0.0844 | 0 |
+| segment_1 | -0.0061 | 0 |
+
+L1 removing a feature means it adds little once the others are known, not that it is useless on its own: correlated columns are the first to go (for example `promised_eta_min`, whose information `delay_ratio` and `delivery_distance_km` already carry).
+
+### Random forest importance
+
+Out-of-bag score (accuracy on each tree's unseen training rows): 0.9041 for the tuned random forest, 0.9050 for the untuned one. The importances below are for the tuned random forest. Permutation importance is measured on the test set with `scoring="roc_auc"` and 10 repeats, for reporting only; nothing is chosen from it.
+
+| feature | impurity importance | permutation importance (mean ROC AUC drop) | permutation std | no real signal |
+| --- | --- | --- | --- | --- |
+| delay_min | 0.4178 | 0.0413 | 0.0159 | False |
+| delay_ratio | 0.2531 | 0.0567 | 0.0196 | False |
+| actual_delivery_min | 0.1630 | 0.0120 | 0.0052 | False |
+| restaurant_rating | 0.0602 | 0.0188 | 0.0082 | False |
+| value_per_item | 0.0154 | -0.0002 | 0.0014 | True |
+| promised_eta_min | 0.0145 | -0.0015 | 0.0016 | True |
+| order_hour | 0.0110 | -0.0012 | 0.0010 | True |
+| delivery_distance_km | 0.0107 | -0.0017 | 0.0017 | True |
+| avg_order_value_inr | 0.0075 | -0.0000 | 0.0012 | True |
+| items_count | 0.0074 | 0.0004 | 0.0006 | True |
+
+**Do the top features make business sense?** Yes: the top of the list (`delay_min`, `delay_ratio`, `actual_delivery_min`, `restaurant_rating`) is how late the order was and how good the restaurant is, the operational failures that make customers ask for money back. Customer descriptors (age, city tier) are not in the top ten, which fits a refund being triggered by what went wrong with this order rather than by who ordered it.
+
+**No real signal** (mean permutation importance not more than two standard deviations above zero): `value_per_item`, `promised_eta_min`, `order_hour`, `delivery_distance_km`, `avg_order_value_inr`, `items_count`. Shuffling them does not lower test ROC AUC, so their impurity importance comes from the forest splitting on many-valued numeric columns, not from information about refunds. The features that do carry signal are `delay_min`, `delay_ratio`, `actual_delivery_min`, `restaurant_rating`.
