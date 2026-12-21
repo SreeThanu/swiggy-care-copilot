@@ -11,11 +11,20 @@ import pandas as pd
 
 from src.config import TEXT_REPORT, TEXT_RESULTS
 from src.reporting import markdown_table
+from src.text import WEB_ADDRESS
+
+WEB_ADDRESS_PLACEHOLDER = "⟨web address⟩"
 
 
 def load_json(path):
     """Return the parsed JSON file, or an empty dict when it does not exist yet."""
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def without_links(text):
+    """Raw ticket text with web addresses replaced by a placeholder, so the
+    report contains no links (clean_text removes them anyway)."""
+    return WEB_ADDRESS.sub(WEB_ADDRESS_PLACEHOLDER, text)
 
 
 def code_list(items):
@@ -26,7 +35,7 @@ def code_list(items):
 def cleaning_section(text):
     examples = pd.DataFrame(text["examples"]).set_index("ticket_id")
     examples = pd.DataFrame({
-        "original ticket": examples["ticket_text"],
+        "original ticket": examples["ticket_text"].map(without_links),
         "clean_text": examples["clean"].map(" ".join),
         "preprocess": examples["preprocessed"].map(" ".join),
     })
@@ -58,7 +67,9 @@ def cleaning_section(text):
         "and digits; split into word tokens. `preprocess(s)` then removes scikit-learn's "
         "built-in English stop words and applies **Porter stemming** (NLTK).",
         "",
-        "Five tickets before and after cleaning (tokens joined by spaces):",
+        "Five tickets before and after cleaning (tokens joined by spaces). Web addresses in the "
+        f"original text are shown as {WEB_ADDRESS_PLACEHOLDER} so this report holds no links; "
+        "`clean_text` removes them:",
         "",
         markdown_table(examples, index_label="ticket"),
         "",
@@ -119,7 +130,7 @@ def vectoriser_section(text):
         "tf x idf.",
         "",
         f"Ticket **{example['ticket_id']}** (corpus index {example['doc_index']}): "
-        f"\"{example['ticket_text']}\"",
+        f"\"{without_links(example['ticket_text'])}\"",
         "",
         f"Preprocessed tokens ({example['total_terms']}): `{' '.join(example['tokens'])}`",
         "",
@@ -295,7 +306,7 @@ def comparison_section(text):
         for name in ["tfidf", "embedding_mlp"]})
     errors = pd.DataFrame(routing["errors"])
     errors_table = pd.DataFrame({
-        "ticket text": errors["ticket_text"],
+        "ticket text": errors["ticket_text"].map(without_links),
         "true": errors["true"],
         "TF-IDF predicted": errors["tfidf_prediction"],
         "network predicted": errors["embedding_mlp_prediction"],

@@ -6,14 +6,14 @@ Written by `python -m src.part_c_reports` from the output of `python -m src.text
 
 `clean_text(s)` in `src/text.py`, in this order: lowercase; remove order references (`order #ORD000123`, removed first so the hashtag and digit rules cannot split them), web addresses, user mentions and hashtags with regular expressions; remove punctuation and digits; split into word tokens. `preprocess(s)` then removes scikit-learn's built-in English stop words and applies **Porter stemming** (NLTK).
 
-Five tickets before and after cleaning (tokens joined by spaces):
+Five tickets before and after cleaning (tokens joined by spaces). Web addresses in the original text are shown as ⟨web address⟩ so this report holds no links; `clean_text` removes them:
 
 | ticket | original ticket | clean_text | preprocess |
 | --- | --- | --- | --- |
 | T0545 | I was promised a refund but nothing has come back to my account, very disappointed!!! | i was promised a refund but nothing has come back to my account very disappointed | promis refund come account disappoint |
 | T0161 | GOT PANEER INSTEAD OF CHICKEN, WRONG ITEM DELIVERED, THIS IS URGENT | got paneer instead of chicken wrong item delivered this is urgent | got paneer instead chicken wrong item deliv urgent |
 | T0439 | CARD WAS CHARGED AND THE APP SAYS PAYMENT PENDING, THIS IS URGENT | card was charged and the app says payment pending this is urgent | card charg app say payment pend urgent |
-| T0261 | incomplete order delivered, the raita is absent https://help.example.com/t/6474 | incomplete order delivered the raita is absent | incomplet order deliv raita absent |
+| T0261 | incomplete order delivered, the raita is absent ⟨web address⟩ | incomplete order delivered the raita is absent | incomplet order deliv raita absent |
 | T0033 | order delayed by almost an hour, nobody is updating me, thanks | order delayed by almost an hour nobody is updating me thanks | order delay hour updat thank |
 
 ### Stemming versus lemmatization
