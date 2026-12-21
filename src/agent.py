@@ -14,7 +14,7 @@ import re
 
 from src.config import AGENT_RESULTS
 from src.llm import MIN_SCORE, as_tag_and_text, build_prompt, mock_llm
-from src.memory import Memory, count_tokens
+from src.memory import MAX_CONTEXT_TOKENS, Memory, count_tokens
 from src.text import classify_ticket
 from src.tools import COMPENSATION_TIERS, TOOLS
 
@@ -59,7 +59,7 @@ RULES = [
      "tools": ORDER_TOOLS, "first_context": "[P01] compensation result for the remembered order"},
     {"id": "R7", "name": "introduction",
      "when": "the message gave a name or city this turn and asks no question (no \"?\")",
-     "tools": [], "first_context": "[MEMORY] key facts (acknowledgement)"},
+     "tools": [], "first_context": "[MEMORY] the key facts learned this turn (acknowledgement)"},
     {"id": "R8", "name": "policy question",
      "when": "any other message",
      "tools": ["search_policy"],
@@ -226,7 +226,9 @@ def run_agent(message, session=None):
         chunks = [("MEMORY", recalled_text(recalled[0]))] if recalled else []
         memory_source = "vector memory"
     elif rule_id == "R7":
-        chunks = [("MEMORY", f"Noted. {session.key_facts_text()} How can I help you today?")]
+        learned = perceived["facts_learned"]
+        noted = " and ".join(f"your {key} is {value}" for key, value in learned.items())
+        chunks = [("MEMORY", f"Noted: {noted}. How can I help you today?")]
         memory_source = "key facts"
     else:
         found = call("search_policy", perceived["text"], thought)
@@ -263,6 +265,21 @@ def run_agent(message, session=None):
 
 
 # ---------------------------------------------------------------------- main
+SCRIPTED_SESSION = [
+    "Hi, I am Aarav from Pune.",
+    "My order ORD000266 was very late.",
+    "Will I get any compensation for it?",
+    "Also what is the refund timeline for UPI?",
+    "Can I use two promo codes next time?",
+    "How do I change my registered mobile number?",
+    "Do Gold members get free delivery?",
+    "The app freezes on the cart page.",
+    "What is the cancellation fee after the restaurant accepts?",
+    "Is Cash on Delivery allowed for a 2500 rupee order?",
+    "Remind me which order I complained about and what is my name?",
+    "What did I ask earlier about changing my number?",
+]
+
 INVALID_INPUTS = [
     ("malformed order ID", "Where is ORD00026?"),
     ("empty message", "   "),
@@ -281,6 +298,10 @@ def main():
     results["example_runs"] = [compact_turn(run_agent(m)) for m in
                                ["How long does a card refund take?",
                                 "ORD000266 was delivered so late, what do I get?"]]
+    session = Memory()
+    results["session"] = [compact_turn(run_agent(message, session)) for message in SCRIPTED_SESSION]
+    results["session_key_facts"] = dict(session.key_facts)
+    results["max_context_tokens"] = MAX_CONTEXT_TOKENS
     results["invalid_inputs"] = [{"case": case, **compact_turn(run_agent(message))}
                                  for case, message in INVALID_INPUTS]
     for run in results["example_runs"] + results["invalid_inputs"]:

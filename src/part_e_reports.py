@@ -135,6 +135,118 @@ def invalid_inputs_section(agent):
     return lines
 
 
+# -------------------------------------------------------- memory, transcript
+def recalled_cell(run):
+    return "; ".join(f"turn {r['turn']} ({r['similarity']:.2f})" for r in run["recalled"]) or "none"
+
+
+def earliest_turn_in_view(run):
+    """Turn number of the oldest buffer message still in the view (each turn adds a user
+    and an AI message, so buffer message i belongs to turn i // 2 + 1)."""
+    view = run["buffer_view"]
+    return (view["buffer_turns"] - view["view_turns"]) // 2 + 1 if view["view_turns"] else None
+
+
+def view_turn_range(run):
+    first = earliest_turn_in_view(run)
+    return f"{first} to {run['turn'] - 1}" if first else "none"
+
+
+def memory_section(agent):
+    limit = agent["max_context_tokens"]
+    return [
+        "## 4. Memory",
+        "",
+        "`Memory` in `src/memory.py` is the session object passed to `run_agent`. It has three "
+        "parts:",
+        "",
+        "- **Conversation buffer**: a list of `{\"role\": \"user\" or \"AI\", \"text\": ...}` "
+        "dictionaries holding every turn; nothing is ever deleted from it.",
+        "- **Key facts**: a dictionary updated every turn with the name (after \"I am \" or "
+        "\"My name is \", starting with a capital letter), the city (after \"from \") and the "
+        "last well-formed order ID mentioned. Every read goes through `.get()` with a default, so "
+        "a missing fact reads as \"not given\" instead of raising.",
+        "- **Vector memory**: every non-empty user turn embedded with `all-MiniLM-L6-v2` (Part C "
+        "`src/embeddings.py`) and stored with its turn number; `recall(query, k=2)` returns the "
+        "two most similar earlier user turns by `cosine_sim` (Part D). The current turn is stored "
+        "after it is answered, so a turn never recalls itself.",
+        "",
+        f"**Context-window guard:** `MAX_CONTEXT_TOKENS = {limit}`, with tokens approximated as "
+        "whitespace-separated words of each turn's text. `history_for_prompt()` walks back from "
+        "the newest turn and keeps turns while the total stays within the limit, stopping at the "
+        "first turn that does not fit; older turns leave only this view and stay in the buffer, "
+        "the vector memory and the key facts. Every prompt holds the key facts and the two "
+        "recalled turns as `[MEMORY]` context chunks and the buffer view as the conversation "
+        "history.",
+        "",
+    ]
+
+
+def transcript_section(agent):
+    session, limit = agent["session"], agent["max_context_tokens"]
+    rows = pd.DataFrame([{
+        "user": r["message"], "answer": r["answer"], "rule": r["rule"],
+        "tools called": tools_called_text(r),
+        "buffer view tokens": r["buffer_view"]["view_tokens"],
+        "messages in view / in buffer": f"{r['buffer_view']['view_turns']} / {r['buffer_view']['buffer_turns']}",
+        "turns in view": view_turn_range(r),
+        "older turns dropped": "yes" if r["buffer_view"]["dropped"] else "no",
+        "recalled turns (similarity)": recalled_cell(r),
+        "memory component used": r["memory_source"] or "none",
+    } for r in session], index=[r["turn"] for r in session])
+    largest = max(r["buffer_view"]["view_tokens"] for r in session)
+    first_drop = next((r["turn"] for r in session if r["buffer_view"]["dropped"]), None)
+    by_turn = {r["turn"]: r for r in session}
+    lines = [
+        "## 5. Scripted 12-turn session",
+        "",
+        "All 12 turns in one session (`python -m src.agent`). \"Buffer view tokens\" is the size "
+        "of the buffer view sent in that turn's prompt (the turns before it); \"older turns "
+        "dropped\" means the view holds fewer messages than the buffer (each turn adds one user "
+        "and one AI message). \"Tools called\" is the "
+        "per-turn list of tools, kept apart from the trace.",
+        "",
+        markdown_table(rows, index_label="turn"),
+        "",
+        f"- The buffer view peaks at {largest} tokens, "
+        + (f"within the {limit}-token limit." if largest <= limit else f"ABOVE the {limit}-token limit.")
+        + (f" Older turns are first dropped from the view at turn {first_drop}." if first_drop else ""),
+        f"- Key facts at the end of the session: "
+        + ", ".join(f"{k} = {v}" for k, v in agent["session_key_facts"].items()) + ".",
+        "",
+        "Which memory component answered the three memory turns:",
+        "",
+    ]
+    three = by_turn.get(3)
+    if three:
+        lines.append(
+            f"- **Turn 3** (no order ID in the message): rule {three['rule']} took order "
+            f"{three['order_id_used']} from the **key facts** (`last_order_id`), called "
+            f"{tools_called_text(three)}, and put the compensation result first: "
+            f"\"{three['answer']}\"")
+    eleven = by_turn.get(11)
+    if eleven:
+        view = eleven["buffer_view"]
+        first = earliest_turn_in_view(eleven)
+        gone = (f"so turns 1 to {first - 1}, including turn 1 (name) and turn 2 (order), were no "
+                "longer in it" if first and first > 2 else "so the name and order were still in it")
+        lines.append(
+            f"- **Turn 11**: rule {eleven['rule']} put the **key facts** first. The buffer view held "
+            f"only the last {view['view_turns']} of {view['buffer_turns']} messages (turns "
+            f"{view_turn_range(eleven)}), {gone}: \"{eleven['answer']}\"")
+    twelve = by_turn.get(12)
+    if twelve and twelve["recalled"]:
+        top = twelve["recalled"][0]
+        lines.append(
+            f"- **Turn 12**: rule {twelve['rule']} put the top **vector memory** recall first: turn "
+            f"{top['turn']}, similarity {top['similarity']:.4f} (\"{top['text']}\"). Answer: "
+            f"\"{twelve['answer']}\"")
+    lines += ["", "Full trace of each turn:", ""]
+    for run in session:
+        lines += [f"**Turn {run['turn']}**: \"{run['message']}\"", "", trace_table(run), ""]
+    return lines
+
+
 # ---------------------------------------------------------------------- main
 def agent_report(agent):
     lines = ["# Agent report (Part E)", "",
@@ -144,6 +256,8 @@ def agent_report(agent):
         lines += tools_section(agent)
     if "rules" in agent and "example_runs" in agent:
         lines += agent_loop_section(agent)
+    if "session" in agent:
+        lines += memory_section(agent) + transcript_section(agent)
     if "invalid_inputs" in agent:
         lines += invalid_inputs_section(agent)
     return "\n".join(lines).rstrip() + "\n"
