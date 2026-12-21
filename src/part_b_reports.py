@@ -475,6 +475,53 @@ def fairness_section(train):
     ]
 
 
+# ---------------------------------------------------------------- versioning
+def registry_table(versions):
+    rows = {}
+    for entry in versions:
+        rows[entry["version"]] = {
+            "file name": f"`{entry['file']}`",
+            "training data file": f"`{entry['training_data']}`",
+            "model": entry["model_name"],
+            "model type": entry["model_type"],
+            "key hyperparameters": params_text(entry["hyperparameters"]),
+            "test ROC AUC": entry["test_roc_auc"],
+            "test F1 (threshold 0.5)": entry["test_f1_at_0_5"],
+            "CV average precision": entry["cv_average_precision"],
+            "date": entry["date"],
+        }
+    return pd.DataFrame(rows).T
+
+
+def versioning_section(train):
+    return [
+        "## 9. Versioning",
+        "",
+        "`models/model_v1.pkl` is the best untuned baseline and `models/model_v2.pkl` the "
+        "champion, both chosen by CV average precision and saved with `joblib`. Each file holds "
+        "the fitted model together with its exact list of training feature columns, so "
+        "`src/predict.py` reindexes every input to that list. The registry is "
+        "`models/model_registry.md`.",
+        "",
+        markdown_table(registry_table(train["versions"]), index_label="version", decimals=4),
+        "",
+    ]
+
+
+def model_registry(train):
+    return "\n".join([
+        "# Model registry (Part B)",
+        "",
+        "Written by `python -m src.part_b_reports` from `models/train_results.json`. One row per "
+        "saved model version; metrics are on the 20% stratified test set (F1 at threshold 0.5), "
+        "and the CV score is 5-fold stratified average precision on the training part. "
+        f"The deployed decision threshold is RISK_THRESHOLD = {RISK_THRESHOLD} (`src/predict.py`).",
+        "",
+        markdown_table(registry_table(train["versions"]), index_label="version", decimals=4),
+        "",
+    ])
+
+
 # ---------------------------------------------------------------------- main
 def modelling_report(seg, train):
     lines = ["# Modelling report (Part B)", "",
@@ -496,6 +543,8 @@ def modelling_report(seg, train):
         lines += regularization_section(train)
     if "fairness" in train:
         lines += fairness_section(train)
+    if "versions" in train:
+        lines += versioning_section(train)
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -504,6 +553,9 @@ def main():
     train = load_json(TRAIN_RESULTS)
     MODELLING_REPORT.write_text(modelling_report(seg, train), encoding="utf-8")
     print(f"wrote {MODELLING_REPORT.name}")
+    if "versions" in train:
+        MODEL_REGISTRY.write_text(model_registry(train), encoding="utf-8")
+        print(f"wrote {MODEL_REGISTRY.name}")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ It reads data/processed/orders_model.csv and writes models/train_results.json,
 which python -m src.part_b_reports turns into docs/modelling_report.md.
 """
 import json
+from datetime import date
 
 import joblib
 import numpy as np
@@ -24,7 +25,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
-from src.config import ORDERS_MODEL, RANDOM_STATE, SEGMENTER, TARGET, TRAIN_RESULTS
+from src.config import (
+    MODEL_FILES, ORDERS_MODEL, PROJECT_ROOT, RANDOM_STATE, SEGMENTER, TARGET, TRAIN_RESULTS,
+)
 
 TEST_SIZE = 0.20
 DEFAULT_THRESHOLD = 0.5
@@ -336,6 +339,48 @@ def fairness_by_city_tier(x_test, y_test, probabilities, threshold):
             "acceptable": {measure: bool(gap <= FAIRNESS_GAP_LIMIT) for measure, gap in gaps.items()}}
 
 
+# ---------------------------------------------------------------- versioning
+def key_hyperparameters(name, model, tuning):
+    """The hyperparameters worth recording for each saved model."""
+    if name.startswith("tuned"):
+        return tuning[name]["best_params"]
+    estimator = model[-1] if isinstance(model, Pipeline) else model
+    keys = {
+        "LogisticRegression": ["alpha", "l1_ratio", "solver", "max_iter"],
+        "RandomForestClassifier": ["n_estimators", "max_depth", "min_samples_leaf", "max_features"],
+        "XGBClassifier": ["n_estimators", "max_depth", "learning_rate"],
+    }[type(estimator).__name__]
+    params = estimator.get_params()
+    settings = {key: params[key] for key in keys}
+    if isinstance(model, Pipeline):
+        settings["scaling"] = "StandardScaler in pipeline"
+    return settings
+
+
+def save_version(version, name, model, feature_columns, results):
+    """Save the model with its feature-column list and metadata via joblib,
+    and return the registry entry for it."""
+    summary = results["tuning"][name] if name.startswith("tuned") else results["untuned"][name]
+    estimator = model[-1] if isinstance(model, Pipeline) else model
+    entry = {
+        "version": version,
+        "file": MODEL_FILES[version].relative_to(PROJECT_ROOT).as_posix(),
+        "training_data": ORDERS_MODEL.relative_to(PROJECT_ROOT).as_posix(),
+        "model_name": name,
+        "model_type": ("Pipeline(StandardScaler, " + type(estimator).__name__ + ")"
+                       if isinstance(model, Pipeline) else type(estimator).__name__),
+        "hyperparameters": key_hyperparameters(name, model, results["tuning"]),
+        "test_roc_auc": summary["test"]["roc_auc"],
+        "test_f1_at_0_5": summary["test"]["f1"],
+        "cv_average_precision": results["selection"]["cv_scores"][name],
+        "date": date.today().isoformat(),
+    }
+    bundle = {"model": model, "feature_columns": feature_columns, **entry}
+    MODEL_FILES[version].parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(bundle, MODEL_FILES[version])
+    return entry
+
+
 def main():
     order_model = pd.read_csv(ORDERS_MODEL)
     segmenter = joblib.load(SEGMENTER)
@@ -446,6 +491,17 @@ def main():
                                                 results["threshold"]["cheapest"])
     print(pd.DataFrame(results["fairness"]["groups"]).T.round(4).to_string())
     print("gaps", {k: round(v, 4) for k, v in results["fairness"]["gaps"].items()})
+
+    # Task 9: versioning. v1 is the best untuned baseline, v2 the champion,
+    # both by CV average precision.
+    feature_columns = list(inputs.columns)
+    results["versions"] = [
+        save_version("v1", results["selection"]["best_untuned"],
+                     fitted[results["selection"]["best_untuned"]], feature_columns, results),
+        save_version("v2", results["selection"]["champion"], champion, feature_columns, results),
+    ]
+    for entry in results["versions"]:
+        print(f"saved {entry['file']}: {entry['model_name']}, test AUC {entry['test_roc_auc']:.4f}")
 
     TRAIN_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 

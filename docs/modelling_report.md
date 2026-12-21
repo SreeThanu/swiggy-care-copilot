@@ -215,3 +215,12 @@ Gaps above 0.1 are not accepted. On that rule the recall (equalized odds) gap is
 Tier-2 orders are flagged more often, and the Tier-2 group has the higher recall, so Metro refunds are the ones more often missed. Part of the difference is real: Tier-2 test orders are on average 4.6 minutes later, and delay is the strongest refund driver, so a fair model is expected to flag them more. **Mitigation if the gap persists:** choose a separate threshold for each tier on cross-validated training predictions so that recall is equal (a lower threshold for Metro), and re-check the gaps on fresh data.
 
 **These gaps are indicative only.** Tier-2 has 166 test orders and only 18 refunds, so a single Tier-2 refund caught or missed moves its recall by 0.056; a recall gap of 0.123 is about 2.2 orders' worth.
+
+## 9. Versioning
+
+`models/model_v1.pkl` is the best untuned baseline and `models/model_v2.pkl` the champion, both chosen by CV average precision and saved with `joblib`. Each file holds the fitted model together with its exact list of training feature columns, so `src/predict.py` reindexes every input to that list. The registry is `models/model_registry.md`.
+
+| version | file name | training data file | model | model type | key hyperparameters | test ROC AUC | test F1 (threshold 0.5) | CV average precision | date |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v1 | `models/model_v1.pkl` | `data/processed/orders_model.csv` | logistic regression | Pipeline(StandardScaler, LogisticRegression) | `alpha=1.0`, `l1_ratio=0.0`, `solver=auto`, `max_iter=2000`, `scaling=StandardScaler in pipeline` | 0.7892 | 0.3429 | 0.4113 | 2026-12-21 |
+| v2 | `models/model_v2.pkl` | `data/processed/orders_model.csv` | tuned XGBoost | XGBClassifier | `colsample_bytree=0.6`, `learning_rate=0.03`, `max_depth=2`, `min_child_weight=3`, `n_estimators=200`, `reg_lambda=5`, `subsample=0.8` | 0.7976 | 0.3462 | 0.4135 | 2026-12-21 |

@@ -39,6 +39,7 @@ python -m src.data              # data/processed/orders_clean.csv
 python -m src.features          # data/processed/orders_features.csv
 python -m src.part_a_reports    # docs/data_audit.md, docs/eda_findings.md
 python -m src.segments          # data/processed/customer_segments.csv, data/processed/orders_model.csv, models/segmenter.pkl
+python -m src.train             # models/model_v1.pkl, models/model_v2.pkl, models/train_results.json (about 1 minute)
 python -m src.part_b_reports    # docs/modelling_report.md, models/model_registry.md
 ```
 
@@ -62,9 +63,10 @@ Modules are run with `python -m` so that imports such as `from src.data import c
 │   ├── data.py                   # Part A: loading, audit, EDA helpers, cleaning
 │   ├── features.py               # Part A: feature engineering
 │   ├── part_a_reports.py         # Part A: writes data_audit.md and eda_findings.md
-│   ├── segments.py               # Part B
-│   ├── train.py                  # Part B
-│   ├── predict.py                # Parts B and F
+│   ├── segments.py               # Part B: customer segments (K-Means)
+│   ├── train.py                  # Part B: split, models, tuning, threshold, fairness, versions
+│   ├── part_b_reports.py         # Part B: writes modelling_report.md and model_registry.md
+│   ├── predict.py                # Parts B and F: load_model, predict_one, predict_batch
 │   ├── text.py                   # Part C
 │   ├── rag.py                    # Part D
 │   ├── llm.py                    # Part D: mock LLM and prompt builder

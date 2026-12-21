@@ -614,5 +614,45 @@
       "recall": false,
       "precision": true
     }
-  }
+  },
+  "versions": [
+    {
+      "version": "v1",
+      "file": "models/model_v1.pkl",
+      "training_data": "data/processed/orders_model.csv",
+      "model_name": "logistic regression",
+      "model_type": "Pipeline(StandardScaler, LogisticRegression)",
+      "hyperparameters": {
+        "alpha": 1.0,
+        "l1_ratio": 0.0,
+        "solver": "auto",
+        "max_iter": 2000,
+        "scaling": "StandardScaler in pipeline"
+      },
+      "test_roc_auc": 0.7891567256273139,
+      "test_f1_at_0_5": 0.34285714285714286,
+      "cv_average_precision": 0.4112728943503206,
+      "date": "2026-12-21"
+    },
+    {
+      "version": "v2",
+      "file": "models/model_v2.pkl",
+      "training_data": "data/processed/orders_model.csv",
+      "model_name": "tuned XGBoost",
+      "model_type": "XGBClassifier",
+      "hyperparameters": {
+        "colsample_bytree": 0.6,
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "min_child_weight": 3,
+        "n_estimators": 200,
+        "reg_lambda": 5,
+        "subsample": 0.8
+      },
+      "test_roc_auc": 0.7975976964212259,
+      "test_f1_at_0_5": 0.34615384615384615,
+      "cv_average_precision": 0.4135442963652185,
+      "date": "2026-12-21"
+    }
+  ]
 }
