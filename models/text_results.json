@@ -1,0 +1,258 @@
+{
+  "tickets": 900,
+  "examples": [
+    {
+      "ticket_id": "T0545",
+      "ticket_text": "I was promised a refund but nothing has come back to my account, very disappointed!!!",
+      "clean": [
+        "i",
+        "was",
+        "promised",
+        "a",
+        "refund",
+        "but",
+        "nothing",
+        "has",
+        "come",
+        "back",
+        "to",
+        "my",
+        "account",
+        "very",
+        "disappointed"
+      ],
+      "preprocessed": [
+        "promis",
+        "refund",
+        "come",
+        "account",
+        "disappoint"
+      ]
+    },
+    {
+      "ticket_id": "T0161",
+      "ticket_text": "GOT PANEER INSTEAD OF CHICKEN, WRONG ITEM DELIVERED, THIS IS URGENT",
+      "clean": [
+        "got",
+        "paneer",
+        "instead",
+        "of",
+        "chicken",
+        "wrong",
+        "item",
+        "delivered",
+        "this",
+        "is",
+        "urgent"
+      ],
+      "preprocessed": [
+        "got",
+        "paneer",
+        "instead",
+        "chicken",
+        "wrong",
+        "item",
+        "deliv",
+        "urgent"
+      ]
+    },
+    {
+      "ticket_id": "T0439",
+      "ticket_text": "CARD WAS CHARGED AND THE APP SAYS PAYMENT PENDING, THIS IS URGENT",
+      "clean": [
+        "card",
+        "was",
+        "charged",
+        "and",
+        "the",
+        "app",
+        "says",
+        "payment",
+        "pending",
+        "this",
+        "is",
+        "urgent"
+      ],
+      "preprocessed": [
+        "card",
+        "charg",
+        "app",
+        "say",
+        "payment",
+        "pend",
+        "urgent"
+      ]
+    },
+    {
+      "ticket_id": "T0261",
+      "ticket_text": "incomplete order delivered, the raita is absent https://help.example.com/t/6474",
+      "clean": [
+        "incomplete",
+        "order",
+        "delivered",
+        "the",
+        "raita",
+        "is",
+        "absent"
+      ],
+      "preprocessed": [
+        "incomplet",
+        "order",
+        "deliv",
+        "raita",
+        "absent"
+      ]
+    },
+    {
+      "ticket_id": "T0033",
+      "ticket_text": "order delayed by almost an hour, nobody is updating me, thanks",
+      "clean": [
+        "order",
+        "delayed",
+        "by",
+        "almost",
+        "an",
+        "hour",
+        "nobody",
+        "is",
+        "updating",
+        "me",
+        "thanks"
+      ],
+      "preprocessed": [
+        "order",
+        "delay",
+        "hour",
+        "updat",
+        "thank"
+      ]
+    }
+  ],
+  "stem_versus_lemma": {
+    "chosen": [
+      {
+        "word": "cancelled",
+        "occurrences": 48,
+        "porter_stem": "cancel",
+        "wordnet_lemma": "cancelled",
+        "corpus_forms_sharing_stem": [
+          "cancellation",
+          "cancelled"
+        ]
+      },
+      {
+        "word": "arrived",
+        "occurrences": 47,
+        "porter_stem": "arriv",
+        "wordnet_lemma": "arrived",
+        "corpus_forms_sharing_stem": [
+          "arrive",
+          "arrived",
+          "arrives"
+        ]
+      },
+      {
+        "word": "taste",
+        "occurrences": 26,
+        "porter_stem": "tast",
+        "wordnet_lemma": "taste",
+        "corpus_forms_sharing_stem": [
+          "taste",
+          "tasted"
+        ]
+      }
+    ],
+    "table": [
+      {
+        "word": "received",
+        "occurrences": 86,
+        "porter_stem": "receiv",
+        "wordnet_lemma": "received",
+        "corpus_forms_sharing_stem": [
+          "received"
+        ]
+      },
+      {
+        "word": "solution",
+        "occurrences": 83,
+        "porter_stem": "solut",
+        "wordnet_lemma": "solution",
+        "corpus_forms_sharing_stem": [
+          "solution"
+        ]
+      },
+      {
+        "word": "delivery",
+        "occurrences": 83,
+        "porter_stem": "deliveri",
+        "wordnet_lemma": "delivery",
+        "corpus_forms_sharing_stem": [
+          "delivery"
+        ]
+      },
+      {
+        "word": "kindly",
+        "occurrences": 78,
+        "porter_stem": "kindli",
+        "wordnet_lemma": "kindly",
+        "corpus_forms_sharing_stem": [
+          "kindly"
+        ]
+      },
+      {
+        "word": "resolve",
+        "occurrences": 78,
+        "porter_stem": "resolv",
+        "wordnet_lemma": "resolve",
+        "corpus_forms_sharing_stem": [
+          "resolve"
+        ]
+      },
+      {
+        "word": "thanks",
+        "occurrences": 76,
+        "porter_stem": "thank",
+        "wordnet_lemma": "thanks",
+        "corpus_forms_sharing_stem": [
+          "thanks"
+        ]
+      },
+      {
+        "word": "waiting",
+        "occurrences": 72,
+        "porter_stem": "wait",
+        "wordnet_lemma": "waiting",
+        "corpus_forms_sharing_stem": [
+          "waiting"
+        ]
+      },
+      {
+        "word": "disappointed",
+        "occurrences": 71,
+        "porter_stem": "disappoint",
+        "wordnet_lemma": "disappointed",
+        "corpus_forms_sharing_stem": [
+          "disappointed"
+        ]
+      },
+      {
+        "word": "minutes",
+        "occurrences": 69,
+        "porter_stem": "minut",
+        "wordnet_lemma": "minute",
+        "corpus_forms_sharing_stem": [
+          "minutes"
+        ]
+      },
+      {
+        "word": "promised",
+        "occurrences": 54,
+        "porter_stem": "promis",
+        "wordnet_lemma": "promised",
+        "corpus_forms_sharing_stem": [
+          "promised"
+        ]
+      }
+    ]
+  }
+}

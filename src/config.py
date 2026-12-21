@@ -33,5 +33,16 @@ MODEL_FILES = {"v1": MODELS_DIR / "model_v1.pkl", "v2": MODELS_DIR / "model_v2.p
 MODEL_REGISTRY = MODELS_DIR / "model_registry.md"
 MODELLING_REPORT = DOCS_DIR / "modelling_report.md"
 
+# Part C
+TEXT_RESULTS = MODELS_DIR / "text_results.json"
+TICKET_TFIDF_MODEL = MODELS_DIR / "ticket_tfidf_v1.pkl"
+TICKET_MLP_MODEL = MODELS_DIR / "ticket_mlp_v1.pt"
+TEXT_REPORT = DOCS_DIR / "text_report.md"
+
+# Sentence embeddings (Parts C, D and E). Downloaded once from the public
+# Hugging Face hub on first use, then loaded from the local cache.
+EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_DIM = 384
+
 TARGET = "refund_requested"
 RANDOM_STATE = 42
