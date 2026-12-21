@@ -226,3 +226,31 @@ Trace for the unknown well-formed order ID ('ORD999999 never reached me'):
 | --- | --- | --- | --- | --- |
 | 1 | The message names order ORD999999: look it up, apply P01 compensation and score refund risk, whatever the category (late_delivery). | get_order_details | ORD999999 | {"error": "order ORD999999 not found", "order_id": "ORD999999"} |
 | 2 | get_order_details says ORD999999 was not found: call no other tool and refuse politely. | refuse | ORD999999 never reached me | Sorry, I could not find order ORD999999. Please check the order ID and send it again. |
+
+## 6. Scenario evaluation
+
+Each scenario runs in a fresh session. The promised and actual minutes in the brief's message column are treated as expected values and checked against `get_order_details`. A scenario matches only if every expected value matches and, for compensation scenarios, the answer itself states the delay and the INR amount.
+
+| # | message | tools called | compensation (INR) | expected | result | matches |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | ORD000266 was delivered so late, what do I get? | get_order_details, check_delay_compensation, predict_refund_risk | 100 | promised 30, actual 134: delay 104, INR 100, policy P01 | promised 30, actual 134: delay 104, INR 100, cites P01 | yes |
+| 2 | Order ORD000047 arrived late | get_order_details, check_delay_compensation, predict_refund_risk | 50 | promised 41, actual 99: delay 58, INR 50, policy P01 | promised 41, actual 99: delay 58, INR 50, cites P01 | yes |
+| 3 | ORD000009 reached after a long wait | get_order_details, check_delay_compensation, predict_refund_risk | 50 | promised 37, actual 67: delay 30, INR 50, policy P01 | promised 37, actual 67: delay 30, INR 50, cites P01 | yes |
+| 4 | ORD000001 was a bit late | get_order_details, check_delay_compensation, predict_refund_risk | 0 | promised 31, actual 60: delay 29, INR 0 | promised 31, actual 60: delay 29, INR 0 | yes |
+| 5 | ORD000002 was fine, just checking the status | get_order_details, check_delay_compensation, predict_refund_risk | 0 | promised 29, actual 37: delay 8, INR 0 | promised 29, actual 37: delay 8, INR 0 | yes |
+| 6 | ORD999999 never reached me | get_order_details | n/a | only get_order_details; polite refusal | refused | yes |
+| 7 | Where is ORD00026? | none (no tool called) | n/a | no tool; polite refusal | refused | yes |
+| 8 | How long does a card refund take? | search_policy | n/a | tools search_policy; cites P02 | cites P02 | yes |
+
+**8 of 8 scenarios match the expected values**. Boundary delay 30 minutes gives INR 50 (as expected); Boundary delay 29 minutes gives INR 0 (as expected).
+
+| # | answer |
+| --- | --- |
+| 1 | Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01] |
+| 2 | Order ORD000047 was delivered 58 minutes late (promised 41 minutes, actual 99). Under policy P01 a delay of 30 minutes or more earns a INR 50 wallet credit, added automatically within 24 hours. [P01] |
+| 3 | Order ORD000009 was delivered 30 minutes late (promised 37 minutes, actual 67). Under policy P01 a delay of 30 minutes or more earns a INR 50 wallet credit, added automatically within 24 hours. [P01] |
+| 4 | Order ORD000001 was delivered 29 minutes late (promised 31 minutes, actual 60). Under policy P01 compensation starts at a delay of 30 minutes, so this order gets INR 0. [P01] |
+| 5 | Order ORD000002 was delivered 8 minutes late (promised 29 minutes, actual 37). Under policy P01 compensation starts at a delay of 30 minutes, so this order gets INR 0. [P01] |
+| 6 | Sorry, I could not find order ORD999999. Please check the order ID and send it again. |
+| 7 | Sorry, ORD00026 is not a valid order ID. Order IDs are ORD followed by exactly six digits, for example ORD000123. Please check it and send it again. |
+| 8 | Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] |

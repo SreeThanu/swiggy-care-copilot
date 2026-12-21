@@ -247,6 +247,60 @@ def transcript_section(agent):
     return lines
 
 
+# ----------------------------------------------------------------- scenarios
+def expected_text(expected):
+    if "delay_min" in expected:
+        text = (f"promised {expected['promised']}, actual {expected['actual']}: delay "
+                f"{expected['delay_min']}, INR {expected['compensation_inr']}")
+        return text + (f", policy {expected['policy_id']}" if expected.get("policy_id") else "")
+    if expected.get("cited"):
+        return f"tools {', '.join(expected['tools'])}; cites {expected['cited']}"
+    tools = ", ".join(expected["tools"]) if expected["tools"] else "no tool"
+    return f"{'only ' if expected['tools'] else ''}{tools}; polite refusal"
+
+
+def actual_text(scenario):
+    actual = scenario["actual"]
+    if actual["delay_min"] is not None:
+        text = (f"promised {actual['promised']}, actual {actual['actual']}: delay "
+                f"{actual['delay_min']}, INR {actual['compensation_inr']}")
+        return text + (f", cites {actual['cited']}" if actual["compensation_inr"] else "")
+    if actual["refused"]:
+        return "refused"
+    return f"cites {actual['cited']}" if actual["cited"] else "no citation"
+
+
+def scenarios_section(agent):
+    scenarios = agent["scenarios"]
+    rows = pd.DataFrame([{
+        "message": s["run"]["message"], "tools called": tools_called_text(s["run"]),
+        "compensation (INR)": s["actual"]["compensation_inr"] if s["actual"]["compensation_inr"] is not None else "n/a",
+        "expected": expected_text(s["expected"]), "result": actual_text(s),
+        "matches": "yes" if s["match"] else "NO",
+    } for s in scenarios], index=[s["number"] for s in scenarios])
+    answers = pd.DataFrame({"answer": [s["run"]["answer"] for s in scenarios]},
+                           index=[s["number"] for s in scenarios])
+    matched = sum(s["match"] for s in scenarios)
+    return [
+        "## 6. Scenario evaluation",
+        "",
+        "Each scenario runs in a fresh session. The promised and actual minutes in the brief's "
+        "message column are treated as expected values and checked against `get_order_details`. "
+        "A scenario matches only if every expected value matches and, for compensation "
+        "scenarios, the answer itself states the delay and the INR amount.",
+        "",
+        markdown_table(rows, index_label="#"),
+        "",
+        f"**{matched} of {len(scenarios)} scenarios match the expected values**. "
+        + "; ".join(f"Boundary delay {b['actual']['delay_min']} minutes gives INR "
+                    f"{b['actual']['compensation_inr']} ({'as expected' if b['match'] else 'NOT as expected'})"
+                    for b in scenarios if b["expected"].get("delay_min") in (29, 30)) + ".",
+        "",
+        markdown_table(answers, index_label="#"),
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def agent_report(agent):
     lines = ["# Agent report (Part E)", "",
@@ -260,6 +314,8 @@ def agent_report(agent):
         lines += memory_section(agent) + transcript_section(agent)
     if "invalid_inputs" in agent:
         lines += invalid_inputs_section(agent)
+    if "scenarios" in agent:
+        lines += scenarios_section(agent)
     return "\n".join(lines).rstrip() + "\n"
 
 

@@ -280,6 +280,57 @@ SCRIPTED_SESSION = [
     "What did I ask earlier about changing my number?",
 ]
 
+# The brief's scenarios. The promised and actual minutes in the brief's message
+# column are annotations to confirm the rows, so they are expected values here,
+# not part of the message.
+SCENARIOS = [
+    {"message": "ORD000266 was delivered so late, what do I get?",
+     "expected": {"promised": 30, "actual": 134, "delay_min": 104, "compensation_inr": 100, "policy_id": "P01"}},
+    {"message": "Order ORD000047 arrived late",
+     "expected": {"promised": 41, "actual": 99, "delay_min": 58, "compensation_inr": 50, "policy_id": "P01"}},
+    {"message": "ORD000009 reached after a long wait",
+     "expected": {"promised": 37, "actual": 67, "delay_min": 30, "compensation_inr": 50, "policy_id": "P01"}},
+    {"message": "ORD000001 was a bit late",
+     "expected": {"promised": 31, "actual": 60, "delay_min": 29, "compensation_inr": 0}},
+    {"message": "ORD000002 was fine, just checking the status",
+     "expected": {"promised": 29, "actual": 37, "delay_min": 8, "compensation_inr": 0}},
+    {"message": "ORD999999 never reached me",
+     "expected": {"tools": ["get_order_details"], "refused": True}},
+    {"message": "Where is ORD00026?",
+     "expected": {"tools": [], "refused": True}},
+    {"message": "How long does a card refund take?",
+     "expected": {"tools": ["search_policy"], "cited": "P02"}},
+]
+
+
+def tool_output(run, tool):
+    """The observation of the first call of a tool in a run's trace, or None."""
+    return next((step["observation"] for step in run["trace"] if step["action"] == tool), None)
+
+
+def score_scenario(scenario, run):
+    """Compare one scenario run with its expected values."""
+    expected = scenario["expected"]
+    compensation = tool_output(run, "check_delay_compensation") or {}
+    details = tool_output(run, "get_order_details") or {}
+    cited = re.search(r"\[([A-Za-z0-9_-]+)\]$", run["answer"])
+    actual = {"tools": run["tools_called"], "delay_min": compensation.get("delay_min"),
+              "compensation_inr": compensation.get("compensation_inr"),
+              "policy_id": compensation.get("policy_id"),
+              "promised": details.get("promised_eta_min"), "actual": details.get("actual_delivery_min"),
+              "cited": cited.group(1) if cited else None,
+              "refused": run["rule"] in ("R1", "R2") or "error" in details}
+    checks = {}
+    for key, value in expected.items():
+        checks[key] = actual[key] == value
+    if "compensation_inr" in expected:
+        checks["answer states delay and INR"] = (f"{expected['delay_min']} minutes" in run["answer"]
+                                                 and f"INR {expected['compensation_inr']}" in run["answer"])
+    if expected.get("policy_id"):
+        checks["answer cites policy"] = actual["cited"] == expected["policy_id"]
+    return {"actual": actual, "checks": checks, "match": all(checks.values())}
+
+
 INVALID_INPUTS = [
     ("malformed order ID", "Where is ORD00026?"),
     ("empty message", "   "),
@@ -302,8 +353,15 @@ def main():
     results["session"] = [compact_turn(run_agent(message, session)) for message in SCRIPTED_SESSION]
     results["session_key_facts"] = dict(session.key_facts)
     results["max_context_tokens"] = MAX_CONTEXT_TOKENS
+    results["scenarios"] = []
+    for number, scenario in enumerate(SCENARIOS, start=1):
+        run = compact_turn(run_agent(scenario["message"]))
+        results["scenarios"].append({"number": number, "expected": scenario["expected"],
+                                     **score_scenario(scenario, run), "run": run})
     results["invalid_inputs"] = [{"case": case, **compact_turn(run_agent(message))}
                                  for case, message in INVALID_INPUTS]
+    for scenario in results["scenarios"]:
+        print(scenario["number"], scenario["match"], scenario["checks"])
     for run in results["example_runs"] + results["invalid_inputs"]:
         print(run["rule"], run["tools_called"], "->", run["answer"])
     AGENT_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")

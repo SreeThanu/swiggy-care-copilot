@@ -1404,5 +1404,852 @@
     "city": "Pune",
     "last_order_id": "ORD000266"
   },
-  "max_context_tokens": 150
+  "max_context_tokens": 150,
+  "scenarios": [
+    {
+      "number": 1,
+      "expected": {
+        "promised": 30,
+        "actual": 134,
+        "delay_min": 104,
+        "compensation_inr": 100,
+        "policy_id": "P01"
+      },
+      "actual": {
+        "tools": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "delay_min": 104,
+        "compensation_inr": 100,
+        "policy_id": "P01",
+        "promised": 30,
+        "actual": 134,
+        "cited": "P01",
+        "refused": false
+      },
+      "checks": {
+        "promised": true,
+        "actual": true,
+        "delay_min": true,
+        "compensation_inr": true,
+        "policy_id": true,
+        "answer states delay and INR": true,
+        "answer cites policy": true
+      },
+      "match": true,
+      "run": {
+        "turn": 1,
+        "message": "ORD000266 was delivered so late, what do I get?",
+        "answer": "Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01]",
+        "trace": [
+          {
+            "thought": "The message names order ORD000266: look it up, apply P01 compensation and score refund risk, whatever the category (wrong_or_missing_item).",
+            "action": "get_order_details",
+            "action_input": "ORD000266",
+            "observation": {
+              "order_id": "ORD000266",
+              "city": "Bengaluru",
+              "payment_mode": "UPI",
+              "promised_eta_min": 30,
+              "actual_delivery_min": 134,
+              "delay_min": 104,
+              "order_value_inr": 406.0,
+              "membership_level": "Gold"
+            }
+          },
+          {
+            "thought": "Order ORD000266 exists: apply policy P01 to its delay.",
+            "action": "check_delay_compensation",
+            "action_input": "ORD000266",
+            "observation": {
+              "order_id": "ORD000266",
+              "delay_min": 104,
+              "compensation_inr": 100,
+              "policy_id": "P01",
+              "promised_eta_min": 30,
+              "actual_delivery_min": 134
+            }
+          },
+          {
+            "thought": "Score refund risk for the care team (kept out of the answer).",
+            "action": "predict_refund_risk",
+            "action_input": "ORD000266",
+            "observation": {
+              "order_id": "ORD000266",
+              "risk_probability": 0.7834393382072449,
+              "threshold": 0.2,
+              "at_or_above_threshold": true,
+              "model_version": "v2"
+            }
+          },
+          {
+            "thought": "Answer from the first Context chunk through the mock LLM.",
+            "action": "mock_llm",
+            "action_input": {
+              "context_tags": [
+                "P01",
+                "ORDER",
+                "RISK",
+                "MEMORY"
+              ],
+              "sufficient": true,
+              "history_turns": 0
+            },
+            "observation": "Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01]"
+          }
+        ],
+        "tools_called": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "rule": "R3",
+        "perceived": {
+          "text": "ORD000266 was delivered so late, what do I get?",
+          "order_id": "ORD000266",
+          "malformed_order_id": null,
+          "category": "wrong_or_missing_item",
+          "category_confidence": 0.497103750705719,
+          "facts_learned": {
+            "last_order_id": "ORD000266"
+          }
+        },
+        "order_id_used": "ORD000266",
+        "buffer_view": {
+          "view_tokens": 0,
+          "view_turns": 0,
+          "buffer_turns": 0,
+          "buffer_tokens": 0,
+          "dropped": false
+        },
+        "recalled": [],
+        "memory_source": null,
+        "sufficient": true,
+        "answer_words": 34
+      }
+    },
+    {
+      "number": 2,
+      "expected": {
+        "promised": 41,
+        "actual": 99,
+        "delay_min": 58,
+        "compensation_inr": 50,
+        "policy_id": "P01"
+      },
+      "actual": {
+        "tools": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "delay_min": 58,
+        "compensation_inr": 50,
+        "policy_id": "P01",
+        "promised": 41,
+        "actual": 99,
+        "cited": "P01",
+        "refused": false
+      },
+      "checks": {
+        "promised": true,
+        "actual": true,
+        "delay_min": true,
+        "compensation_inr": true,
+        "policy_id": true,
+        "answer states delay and INR": true,
+        "answer cites policy": true
+      },
+      "match": true,
+      "run": {
+        "turn": 1,
+        "message": "Order ORD000047 arrived late",
+        "answer": "Order ORD000047 was delivered 58 minutes late (promised 41 minutes, actual 99). Under policy P01 a delay of 30 minutes or more earns a INR 50 wallet credit, added automatically within 24 hours. [P01]",
+        "trace": [
+          {
+            "thought": "The message names order ORD000047: look it up, apply P01 compensation and score refund risk, whatever the category (late_delivery).",
+            "action": "get_order_details",
+            "action_input": "ORD000047",
+            "observation": {
+              "order_id": "ORD000047",
+              "city": "Bengaluru",
+              "payment_mode": "UPI",
+              "promised_eta_min": 41,
+              "actual_delivery_min": 99,
+              "delay_min": 58,
+              "order_value_inr": 751.0,
+              "membership_level": "Silver"
+            }
+          },
+          {
+            "thought": "Order ORD000047 exists: apply policy P01 to its delay.",
+            "action": "check_delay_compensation",
+            "action_input": "ORD000047",
+            "observation": {
+              "order_id": "ORD000047",
+              "delay_min": 58,
+              "compensation_inr": 50,
+              "policy_id": "P01",
+              "promised_eta_min": 41,
+              "actual_delivery_min": 99
+            }
+          },
+          {
+            "thought": "Score refund risk for the care team (kept out of the answer).",
+            "action": "predict_refund_risk",
+            "action_input": "ORD000047",
+            "observation": {
+              "order_id": "ORD000047",
+              "risk_probability": 0.5012191534042358,
+              "threshold": 0.2,
+              "at_or_above_threshold": true,
+              "model_version": "v2"
+            }
+          },
+          {
+            "thought": "Answer from the first Context chunk through the mock LLM.",
+            "action": "mock_llm",
+            "action_input": {
+              "context_tags": [
+                "P01",
+                "ORDER",
+                "RISK",
+                "MEMORY"
+              ],
+              "sufficient": true,
+              "history_turns": 0
+            },
+            "observation": "Order ORD000047 was delivered 58 minutes late (promised 41 minutes, actual 99). Under policy P01 a delay of 30 minutes or more earns a INR 50 wallet credit, added automatically within 24 hours. [P01]"
+          }
+        ],
+        "tools_called": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "rule": "R3",
+        "perceived": {
+          "text": "Order ORD000047 arrived late",
+          "order_id": "ORD000047",
+          "malformed_order_id": null,
+          "category": "late_delivery",
+          "category_confidence": 0.9713139533996582,
+          "facts_learned": {
+            "last_order_id": "ORD000047"
+          }
+        },
+        "order_id_used": "ORD000047",
+        "buffer_view": {
+          "view_tokens": 0,
+          "view_turns": 0,
+          "buffer_turns": 0,
+          "buffer_tokens": 0,
+          "dropped": false
+        },
+        "recalled": [],
+        "memory_source": null,
+        "sufficient": true,
+        "answer_words": 34
+      }
+    },
+    {
+      "number": 3,
+      "expected": {
+        "promised": 37,
+        "actual": 67,
+        "delay_min": 30,
+        "compensation_inr": 50,
+        "policy_id": "P01"
+      },
+      "actual": {
+        "tools": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "delay_min": 30,
+        "compensation_inr": 50,
+        "policy_id": "P01",
+        "promised": 37,
+        "actual": 67,
+        "cited": "P01",
+        "refused": false
+      },
+      "checks": {
+        "promised": true,
+        "actual": true,
+        "delay_min": true,
+        "compensation_inr": true,
+        "policy_id": true,
+        "answer states delay and INR": true,
+        "answer cites policy": true
+      },
+      "match": true,
+      "run": {
+        "turn": 1,
+        "message": "ORD000009 reached after a long wait",
+        "answer": "Order ORD000009 was delivered 30 minutes late (promised 37 minutes, actual 67). Under policy P01 a delay of 30 minutes or more earns a INR 50 wallet credit, added automatically within 24 hours. [P01]",
+        "trace": [
+          {
+            "thought": "The message names order ORD000009: look it up, apply P01 compensation and score refund risk, whatever the category (late_delivery).",
+            "action": "get_order_details",
+            "action_input": "ORD000009",
+            "observation": {
+              "order_id": "ORD000009",
+              "city": "Coimbatore",
+              "payment_mode": "Card",
+              "promised_eta_min": 37,
+              "actual_delivery_min": 67,
+              "delay_min": 30,
+              "order_value_inr": 204.0,
+              "membership_level": "Gold"
+            }
+          },
+          {
+            "thought": "Order ORD000009 exists: apply policy P01 to its delay.",
+            "action": "check_delay_compensation",
+            "action_input": "ORD000009",
+            "observation": {
+              "order_id": "ORD000009",
+              "delay_min": 30,
+              "compensation_inr": 50,
+              "policy_id": "P01",
+              "promised_eta_min": 37,
+              "actual_delivery_min": 67
+            }
+          },
+          {
+            "thought": "Score refund risk for the care team (kept out of the answer).",
+            "action": "predict_refund_risk",
+            "action_input": "ORD000009",
+            "observation": {
+              "order_id": "ORD000009",
+              "risk_probability": 0.28858935832977295,
+              "threshold": 0.2,
+              "at_or_above_threshold": true,
+              "model_version": "v2"
+            }
+          },
+          {
+            "thought": "Answer from the first Context chunk through the mock LLM.",
+            "action": "mock_llm",
+            "action_input": {
+              "context_tags": [
+                "P01",
+                "ORDER",
+                "RISK",
+                "MEMORY"
+              ],
+              "sufficient": true,
+              "history_turns": 0
+            },
+            "observation": "Order ORD000009 was delivered 30 minutes late (promised 37 minutes, actual 67). Under policy P01 a delay of 30 minutes or more earns a INR 50 wallet credit, added automatically within 24 hours. [P01]"
+          }
+        ],
+        "tools_called": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "rule": "R3",
+        "perceived": {
+          "text": "ORD000009 reached after a long wait",
+          "order_id": "ORD000009",
+          "malformed_order_id": null,
+          "category": "late_delivery",
+          "category_confidence": 0.9914442896842957,
+          "facts_learned": {
+            "last_order_id": "ORD000009"
+          }
+        },
+        "order_id_used": "ORD000009",
+        "buffer_view": {
+          "view_tokens": 0,
+          "view_turns": 0,
+          "buffer_turns": 0,
+          "buffer_tokens": 0,
+          "dropped": false
+        },
+        "recalled": [],
+        "memory_source": null,
+        "sufficient": true,
+        "answer_words": 34
+      }
+    },
+    {
+      "number": 4,
+      "expected": {
+        "promised": 31,
+        "actual": 60,
+        "delay_min": 29,
+        "compensation_inr": 0
+      },
+      "actual": {
+        "tools": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "delay_min": 29,
+        "compensation_inr": 0,
+        "policy_id": "P01",
+        "promised": 31,
+        "actual": 60,
+        "cited": "P01",
+        "refused": false
+      },
+      "checks": {
+        "promised": true,
+        "actual": true,
+        "delay_min": true,
+        "compensation_inr": true,
+        "answer states delay and INR": true
+      },
+      "match": true,
+      "run": {
+        "turn": 1,
+        "message": "ORD000001 was a bit late",
+        "answer": "Order ORD000001 was delivered 29 minutes late (promised 31 minutes, actual 60). Under policy P01 compensation starts at a delay of 30 minutes, so this order gets INR 0. [P01]",
+        "trace": [
+          {
+            "thought": "The message names order ORD000001: look it up, apply P01 compensation and score refund risk, whatever the category (late_delivery).",
+            "action": "get_order_details",
+            "action_input": "ORD000001",
+            "observation": {
+              "order_id": "ORD000001",
+              "city": "Bengaluru",
+              "payment_mode": "UPI",
+              "promised_eta_min": 31,
+              "actual_delivery_min": 60,
+              "delay_min": 29,
+              "order_value_inr": 334.0,
+              "membership_level": "Gold"
+            }
+          },
+          {
+            "thought": "Order ORD000001 exists: apply policy P01 to its delay.",
+            "action": "check_delay_compensation",
+            "action_input": "ORD000001",
+            "observation": {
+              "order_id": "ORD000001",
+              "delay_min": 29,
+              "compensation_inr": 0,
+              "policy_id": "P01",
+              "promised_eta_min": 31,
+              "actual_delivery_min": 60
+            }
+          },
+          {
+            "thought": "Score refund risk for the care team (kept out of the answer).",
+            "action": "predict_refund_risk",
+            "action_input": "ORD000001",
+            "observation": {
+              "order_id": "ORD000001",
+              "risk_probability": 0.16742801666259766,
+              "threshold": 0.2,
+              "at_or_above_threshold": false,
+              "model_version": "v2"
+            }
+          },
+          {
+            "thought": "Answer from the first Context chunk through the mock LLM.",
+            "action": "mock_llm",
+            "action_input": {
+              "context_tags": [
+                "P01",
+                "ORDER",
+                "RISK",
+                "MEMORY"
+              ],
+              "sufficient": true,
+              "history_turns": 0
+            },
+            "observation": "Order ORD000001 was delivered 29 minutes late (promised 31 minutes, actual 60). Under policy P01 compensation starts at a delay of 30 minutes, so this order gets INR 0. [P01]"
+          }
+        ],
+        "tools_called": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "rule": "R3",
+        "perceived": {
+          "text": "ORD000001 was a bit late",
+          "order_id": "ORD000001",
+          "malformed_order_id": null,
+          "category": "late_delivery",
+          "category_confidence": 0.750611424446106,
+          "facts_learned": {
+            "last_order_id": "ORD000001"
+          }
+        },
+        "order_id_used": "ORD000001",
+        "buffer_view": {
+          "view_tokens": 0,
+          "view_turns": 0,
+          "buffer_turns": 0,
+          "buffer_tokens": 0,
+          "dropped": false
+        },
+        "recalled": [],
+        "memory_source": null,
+        "sufficient": true,
+        "answer_words": 30
+      }
+    },
+    {
+      "number": 5,
+      "expected": {
+        "promised": 29,
+        "actual": 37,
+        "delay_min": 8,
+        "compensation_inr": 0
+      },
+      "actual": {
+        "tools": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "delay_min": 8,
+        "compensation_inr": 0,
+        "policy_id": "P01",
+        "promised": 29,
+        "actual": 37,
+        "cited": "P01",
+        "refused": false
+      },
+      "checks": {
+        "promised": true,
+        "actual": true,
+        "delay_min": true,
+        "compensation_inr": true,
+        "answer states delay and INR": true
+      },
+      "match": true,
+      "run": {
+        "turn": 1,
+        "message": "ORD000002 was fine, just checking the status",
+        "answer": "Order ORD000002 was delivered 8 minutes late (promised 29 minutes, actual 37). Under policy P01 compensation starts at a delay of 30 minutes, so this order gets INR 0. [P01]",
+        "trace": [
+          {
+            "thought": "The message names order ORD000002: look it up, apply P01 compensation and score refund risk, whatever the category (late_delivery).",
+            "action": "get_order_details",
+            "action_input": "ORD000002",
+            "observation": {
+              "order_id": "ORD000002",
+              "city": "Hyderabad",
+              "payment_mode": "UPI",
+              "promised_eta_min": 29,
+              "actual_delivery_min": 37,
+              "delay_min": 8,
+              "order_value_inr": 688.0,
+              "membership_level": "Silver"
+            }
+          },
+          {
+            "thought": "Order ORD000002 exists: apply policy P01 to its delay.",
+            "action": "check_delay_compensation",
+            "action_input": "ORD000002",
+            "observation": {
+              "order_id": "ORD000002",
+              "delay_min": 8,
+              "compensation_inr": 0,
+              "policy_id": "P01",
+              "promised_eta_min": 29,
+              "actual_delivery_min": 37
+            }
+          },
+          {
+            "thought": "Score refund risk for the care team (kept out of the answer).",
+            "action": "predict_refund_risk",
+            "action_input": "ORD000002",
+            "observation": {
+              "order_id": "ORD000002",
+              "risk_probability": 0.08409377932548523,
+              "threshold": 0.2,
+              "at_or_above_threshold": false,
+              "model_version": "v2"
+            }
+          },
+          {
+            "thought": "Answer from the first Context chunk through the mock LLM.",
+            "action": "mock_llm",
+            "action_input": {
+              "context_tags": [
+                "P01",
+                "ORDER",
+                "RISK",
+                "MEMORY"
+              ],
+              "sufficient": true,
+              "history_turns": 0
+            },
+            "observation": "Order ORD000002 was delivered 8 minutes late (promised 29 minutes, actual 37). Under policy P01 compensation starts at a delay of 30 minutes, so this order gets INR 0. [P01]"
+          }
+        ],
+        "tools_called": [
+          "get_order_details",
+          "check_delay_compensation",
+          "predict_refund_risk"
+        ],
+        "rule": "R3",
+        "perceived": {
+          "text": "ORD000002 was fine, just checking the status",
+          "order_id": "ORD000002",
+          "malformed_order_id": null,
+          "category": "late_delivery",
+          "category_confidence": 0.5247634649276733,
+          "facts_learned": {
+            "last_order_id": "ORD000002"
+          }
+        },
+        "order_id_used": "ORD000002",
+        "buffer_view": {
+          "view_tokens": 0,
+          "view_turns": 0,
+          "buffer_turns": 0,
+          "buffer_tokens": 0,
+          "dropped": false
+        },
+        "recalled": [],
+        "memory_source": null,
+        "sufficient": true,
+        "answer_words": 30
+      }
+    },
+    {
+      "number": 6,
+      "expected": {
+        "tools": [
+          "get_order_details"
+        ],
+        "refused": true
+      },
+      "actual": {
+        "tools": [
+          "get_order_details"
+        ],
+        "delay_min": null,
+        "compensation_inr": null,
+        "policy_id": null,
+        "promised": null,
+        "actual": null,
+        "cited": null,
+        "refused": true
+      },
+      "checks": {
+        "tools": true,
+        "refused": true
+      },
+      "match": true,
+      "run": {
+        "turn": 1,
+        "message": "ORD999999 never reached me",
+        "answer": "Sorry, I could not find order ORD999999. Please check the order ID and send it again.",
+        "trace": [
+          {
+            "thought": "The message names order ORD999999: look it up, apply P01 compensation and score refund risk, whatever the category (late_delivery).",
+            "action": "get_order_details",
+            "action_input": "ORD999999",
+            "observation": {
+              "error": "order ORD999999 not found",
+              "order_id": "ORD999999"
+            }
+          },
+          {
+            "thought": "get_order_details says ORD999999 was not found: call no other tool and refuse politely.",
+            "action": "refuse",
+            "action_input": "ORD999999 never reached me",
+            "observation": "Sorry, I could not find order ORD999999. Please check the order ID and send it again."
+          }
+        ],
+        "tools_called": [
+          "get_order_details"
+        ],
+        "rule": "R3",
+        "perceived": {
+          "text": "ORD999999 never reached me",
+          "order_id": "ORD999999",
+          "malformed_order_id": null,
+          "category": "late_delivery",
+          "category_confidence": 0.9324373006820679,
+          "facts_learned": {
+            "last_order_id": "ORD999999"
+          }
+        },
+        "order_id_used": "ORD999999",
+        "buffer_view": {
+          "view_tokens": 0,
+          "view_turns": 0,
+          "buffer_turns": 0,
+          "buffer_tokens": 0,
+          "dropped": false
+        },
+        "recalled": [],
+        "memory_source": null,
+        "sufficient": true,
+        "answer_words": 16
+      }
+    },
+    {
+      "number": 7,
+      "expected": {
+        "tools": [],
+        "refused": true
+      },
+      "actual": {
+        "tools": [],
+        "delay_min": null,
+        "compensation_inr": null,
+        "policy_id": null,
+        "promised": null,
+        "actual": null,
+        "cited": null,
+        "refused": true
+      },
+      "checks": {
+        "tools": true,
+        "refused": true
+      },
+      "match": true,
+      "run": {
+        "turn": 1,
+        "message": "Where is ORD00026?",
+        "answer": "Sorry, ORD00026 is not a valid order ID. Order IDs are ORD followed by exactly six digits, for example ORD000123. Please check it and send it again.",
+        "trace": [
+          {
+            "thought": "ORD00026 is not ORD plus six digits, so it is not a valid order ID: refuse politely without calling any tool.",
+            "action": "refuse",
+            "action_input": "Where is ORD00026?",
+            "observation": "Sorry, ORD00026 is not a valid order ID. Order IDs are ORD followed by exactly six digits, for example ORD000123. Please check it and send it again."
+          }
+        ],
+        "tools_called": [],
+        "rule": "R2",
+        "perceived": {
+          "text": "Where is ORD00026?",
+          "order_id": null,
+          "malformed_order_id": "ORD00026",
+          "category": "food_quality",
+          "category_confidence": 0.383133202791214,
+          "facts_learned": {}
+        },
+        "order_id_used": null,
+        "buffer_view": {
+          "view_tokens": 0,
+          "view_turns": 0,
+          "buffer_turns": 0,
+          "buffer_tokens": 0,
+          "dropped": false
+        },
+        "recalled": [],
+        "memory_source": null,
+        "sufficient": true,
+        "answer_words": 27
+      }
+    },
+    {
+      "number": 8,
+      "expected": {
+        "tools": [
+          "search_policy"
+        ],
+        "cited": "P02"
+      },
+      "actual": {
+        "tools": [
+          "search_policy"
+        ],
+        "delay_min": null,
+        "compensation_inr": null,
+        "policy_id": null,
+        "promised": null,
+        "actual": null,
+        "cited": "P02",
+        "refused": false
+      },
+      "checks": {
+        "tools": true,
+        "cited": true
+      },
+      "match": true,
+      "run": {
+        "turn": 1,
+        "message": "How long does a card refund take?",
+        "answer": "Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
+        "trace": [
+          {
+            "thought": "A policy question or issue (category refund_status): search the care policies.",
+            "action": "search_policy",
+            "action_input": "How long does a card refund take?",
+            "observation": {
+              "query": "How long does a card refund take?",
+              "results": [
+                {
+                  "chunk_id": "P02",
+                  "policy_id": "P02",
+                  "text": "## P02 - Refund Timelines\nApproved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.",
+                  "score": 0.7221833984980168
+                },
+                {
+                  "chunk_id": "P01",
+                  "policy_id": "P01",
+                  "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+                  "score": 0.3789564897386761
+                },
+                {
+                  "chunk_id": "P05",
+                  "policy_id": "P05",
+                  "text": "## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.",
+                  "score": 0.372387852702608
+                }
+              ]
+            }
+          },
+          {
+            "thought": "Answer from the first Context chunk through the mock LLM.",
+            "action": "mock_llm",
+            "action_input": {
+              "context_tags": [
+                "P02",
+                "P01",
+                "P05",
+                "MEMORY"
+              ],
+              "sufficient": true,
+              "history_turns": 0
+            },
+            "observation": "Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]"
+          }
+        ],
+        "tools_called": [
+          "search_policy"
+        ],
+        "rule": "R8",
+        "perceived": {
+          "text": "How long does a card refund take?",
+          "order_id": null,
+          "malformed_order_id": null,
+          "category": "refund_status",
+          "category_confidence": 0.9492330551147461,
+          "facts_learned": {}
+        },
+        "order_id_used": null,
+        "buffer_view": {
+          "view_tokens": 0,
+          "view_turns": 0,
+          "buffer_turns": 0,
+          "buffer_tokens": 0,
+          "dropped": false
+        },
+        "recalled": [],
+        "memory_source": null,
+        "sufficient": true,
+        "answer_words": 47
+      }
+    }
+  ]
 }
