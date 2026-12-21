@@ -9,6 +9,7 @@ own run. Sections whose results do not exist yet are left out.
 import json
 
 import pandas as pd
+import sklearn
 
 from src.config import MODEL_REGISTRY, MODELLING_REPORT, SEGMENT_RESULTS, TRAIN_RESULTS
 from src.predict import RISK_THRESHOLD
@@ -385,10 +386,16 @@ def regularization_section(train):
         "",
         f"### L1 versus L2 logistic regression",
         "",
-        f"Same standardised training data and the same strength `alpha={reg['alpha']}` (the "
-        f"default, equivalent to `C=1`) for both, solver **`{reg['solver']}`**. In scikit-learn "
-        "1.10 the penalty is set with `l1_ratio` (0 = L2, 1 = L1); the default `lbfgs` cannot "
-        "fit L1 and `liblinear` is deprecated in this version, so `saga` is used for both.",
+        f"Same standardised training data and the same strength `alpha={reg['alpha']}` for both, "
+        f"solver **`{reg['solver']}`**.",
+        "",
+        f"**Reading this against the brief's `C` and `liblinear`:** scikit-learn "
+        f"{sklearn.__version__} (used here) removed the `penalty` argument of "
+        "`LogisticRegression` and deprecated `C` in favour of `alpha`, where `alpha = 1/C`, so "
+        f"`alpha={reg['alpha']}` is the same strength as `C={1 / reg['alpha']}`; L1 is now "
+        "selected with `l1_ratio=1.0` (and L2 with `l1_ratio=0.0`). The default `lbfgs` solver "
+        "still cannot fit L1 and `liblinear` is deprecated in this version, so the L1-capable "
+        f"`{reg['solver']}` solver is used for both fits.",
         "",
         markdown_table(summary, index_label="penalty", decimals=4),
         "",

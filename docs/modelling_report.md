@@ -163,7 +163,9 @@ Because a missed refund costs 8 times as much as an unnecessary check, flagging 
 
 ### L1 versus L2 logistic regression
 
-Same standardised training data and the same strength `alpha=1.0` (the default, equivalent to `C=1`) for both, solver **`saga`**. In scikit-learn 1.10 the penalty is set with `l1_ratio` (0 = L2, 1 = L1); the default `lbfgs` cannot fit L1 and `liblinear` is deprecated in this version, so `saga` is used for both.
+Same standardised training data and the same strength `alpha=1.0` for both, solver **`saga`**.
+
+**Reading this against the brief's `C` and `liblinear`:** scikit-learn 1.10.0 (used here) removed the `penalty` argument of `LogisticRegression` and deprecated `C` in favour of `alpha`, where `alpha = 1/C`, so `alpha=1.0` is the same strength as `C=1.0`; L1 is now selected with `l1_ratio=1.0` (and L2 with `l1_ratio=0.0`). The default `lbfgs` solver still cannot fit L1 and `liblinear` is deprecated in this version, so the L1-capable `saga` solver is used for both fits.
 
 | penalty | coefficients | exactly zero | test ROC AUC |
 | --- | --- | --- | --- |
