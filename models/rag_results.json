@@ -1,0 +1,284 @@
+{
+  "handbook_characters": 2976,
+  "fixed_chunk_size": 200,
+  "section_chunks": [
+    {
+      "chunk_id": "P01",
+      "title": "Late Delivery Compensation",
+      "start": 24,
+      "end": 327
+    },
+    {
+      "chunk_id": "P02",
+      "title": "Refund Timelines",
+      "start": 329,
+      "end": 605
+    },
+    {
+      "chunk_id": "P03",
+      "title": "Missing or Wrong Items",
+      "start": 607,
+      "end": 833
+    },
+    {
+      "chunk_id": "P04",
+      "title": "Food Quality Complaints",
+      "start": 835,
+      "end": 1093
+    },
+    {
+      "chunk_id": "P05",
+      "title": "Failed Payments with Amount Deducted",
+      "start": 1095,
+      "end": 1361
+    },
+    {
+      "chunk_id": "P06",
+      "title": "Cash on Delivery Rules",
+      "start": 1363,
+      "end": 1568
+    },
+    {
+      "chunk_id": "P07",
+      "title": "Order Cancellation",
+      "start": 1570,
+      "end": 1830
+    },
+    {
+      "chunk_id": "P08",
+      "title": "Promo Codes and Discounts",
+      "start": 1832,
+      "end": 2037
+    },
+    {
+      "chunk_id": "P09",
+      "title": "Account and Mobile Number Changes",
+      "start": 2039,
+      "end": 2313
+    },
+    {
+      "chunk_id": "P10",
+      "title": "App Problems",
+      "start": 2315,
+      "end": 2536
+    },
+    {
+      "chunk_id": "P11",
+      "title": "Gold Membership Benefits",
+      "start": 2538,
+      "end": 2744
+    },
+    {
+      "chunk_id": "P12",
+      "title": "Escalation",
+      "start": 2746,
+      "end": 2975
+    }
+  ],
+  "fixed_chunks": [
+    {
+      "chunk_id": "F00",
+      "start": 0,
+      "end": 200,
+      "policy_ids": [
+        "P01"
+      ]
+    },
+    {
+      "chunk_id": "F01",
+      "start": 200,
+      "end": 400,
+      "policy_ids": [
+        "P01",
+        "P02"
+      ]
+    },
+    {
+      "chunk_id": "F02",
+      "start": 400,
+      "end": 600,
+      "policy_ids": [
+        "P02"
+      ]
+    },
+    {
+      "chunk_id": "F03",
+      "start": 600,
+      "end": 800,
+      "policy_ids": [
+        "P02",
+        "P03"
+      ]
+    },
+    {
+      "chunk_id": "F04",
+      "start": 800,
+      "end": 1000,
+      "policy_ids": [
+        "P03",
+        "P04"
+      ]
+    },
+    {
+      "chunk_id": "F05",
+      "start": 1000,
+      "end": 1200,
+      "policy_ids": [
+        "P04",
+        "P05"
+      ]
+    },
+    {
+      "chunk_id": "F06",
+      "start": 1200,
+      "end": 1400,
+      "policy_ids": [
+        "P05",
+        "P06"
+      ]
+    },
+    {
+      "chunk_id": "F07",
+      "start": 1400,
+      "end": 1600,
+      "policy_ids": [
+        "P06",
+        "P07"
+      ]
+    },
+    {
+      "chunk_id": "F08",
+      "start": 1600,
+      "end": 1800,
+      "policy_ids": [
+        "P07"
+      ]
+    },
+    {
+      "chunk_id": "F09",
+      "start": 1800,
+      "end": 2000,
+      "policy_ids": [
+        "P07",
+        "P08"
+      ]
+    },
+    {
+      "chunk_id": "F10",
+      "start": 2000,
+      "end": 2200,
+      "policy_ids": [
+        "P08",
+        "P09"
+      ]
+    },
+    {
+      "chunk_id": "F11",
+      "start": 2200,
+      "end": 2400,
+      "policy_ids": [
+        "P09",
+        "P10"
+      ]
+    },
+    {
+      "chunk_id": "F12",
+      "start": 2400,
+      "end": 2600,
+      "policy_ids": [
+        "P10",
+        "P11"
+      ]
+    },
+    {
+      "chunk_id": "F13",
+      "start": 2600,
+      "end": 2800,
+      "policy_ids": [
+        "P11",
+        "P12"
+      ]
+    },
+    {
+      "chunk_id": "F14",
+      "start": 2800,
+      "end": 2976,
+      "policy_ids": [
+        "P12"
+      ]
+    }
+  ],
+  "broken_examples": [
+    {
+      "chunk_id": "F02",
+      "text": "ent method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was pl",
+      "start": 400,
+      "end": 600,
+      "policy_ids": [
+        "P02"
+      ],
+      "edges": {
+        "start_word": {
+          "fragment": "ent",
+          "word": "payment"
+        },
+        "end_word": {
+          "fragment": "pl",
+          "word": "placed"
+        },
+        "starts_mid_sentence": true,
+        "ends_mid_sentence": true
+      },
+      "opening_sentence_in_previous_chunk": "Approved refunds go back to the original paym",
+      "closing_sentence_in_next_chunk": "aced."
+    },
+    {
+      "chunk_id": "F05",
+      "text": "und of up to 100 percent of the affected item value and the restaurant is flagged for review.\n\n## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the am",
+      "start": 1000,
+      "end": 1200,
+      "policy_ids": [
+        "P04",
+        "P05"
+      ],
+      "edges": {
+        "start_word": {
+          "fragment": "und",
+          "word": "refund"
+        },
+        "end_word": {
+          "fragment": "am",
+          "word": "amount"
+        },
+        "starts_mid_sentence": true,
+        "ends_mid_sentence": true
+      },
+      "opening_sentence_in_previous_chunk": "Verified complaints receive a ref",
+      "closing_sentence_in_next_chunk": "ount is reversed automatically within 48 hours."
+    },
+    {
+      "chunk_id": "F09",
+      "text": "ked up it cannot be cancelled.\n\n## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not co",
+      "start": 1800,
+      "end": 2000,
+      "policy_ids": [
+        "P07",
+        "P08"
+      ],
+      "edges": {
+        "start_word": {
+          "fragment": "ked",
+          "word": "picked"
+        },
+        "end_word": {
+          "fragment": "co",
+          "word": "combinable"
+        },
+        "starts_mid_sentence": true,
+        "ends_mid_sentence": true
+      },
+      "opening_sentence_in_previous_chunk": "Once the order is pic",
+      "closing_sentence_in_next_chunk": "mbinable with wallet cashback offers."
+    }
+  ]
+}

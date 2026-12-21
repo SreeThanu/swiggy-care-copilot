@@ -1,0 +1,111 @@
+"""Part D: writes docs/rag_report.md.
+
+Run from the repository root (after python -m src.rag):
+    python -m src.part_d_reports
+Every number comes from models/rag_results.json, which src.rag writes from
+its own run. Sections whose results do not exist yet are left out.
+"""
+import json
+import re
+
+import pandas as pd
+
+from src.config import RAG_REPORT, RAG_RESULTS
+from src.reporting import markdown_table
+
+
+def load_json(path):
+    """Return the parsed JSON file, or an empty dict when it does not exist yet."""
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def one_line(text):
+    """Text on one line, with newlines shown as a visible marker."""
+    return text.replace("\n\n", " ⏎ ").replace("\n", " ⏎ ")
+
+
+# ------------------------------------------------------------------ chunking
+def broken_example_lines(example):
+    start, end = example["edges"]["start_word"], example["edges"]["end_word"]
+    policies = example["policy_ids"]
+    lines = [
+        f"**{example['chunk_id']}** (characters {example['start']}-{example['end']}, overlaps "
+        f"{', '.join(policies)}):",
+        "",
+        f"> {one_line(example['text'])}",
+        "",
+        f"- It **begins mid-word** with \"{start['fragment']}\", the end of \"{start['word']}\". "
+        f"The start of that sentence, \"{example['opening_sentence_in_previous_chunk']}\", is in "
+        "the previous chunk, so this chunk opens on a word fragment and a sentence with no "
+        "subject.",
+        f"- It **ends mid-word** with \"{end['fragment']}\", the start of \"{end['word']}\"; the "
+        f"rest of that sentence, \"{example['closing_sentence_in_next_chunk']}\", is in the next "
+        "chunk, so the chunk's last sentence is unfinished.",
+    ]
+    if len(policies) > 1:
+        lines.append(f"- It also spans two policies (the end of {policies[0]} and the start of "
+                     f"{policies[-1]}), so its one vector mixes two unrelated topics.")
+    first_sentence = re.split(r"(?<=[.!?])\s", example["text"], maxsplit=1)[0]
+    last_fragment = re.split(r"(?<=[.!?])\s+|\n", example["text"])[-1]
+    lines += [
+        f"- **What that does to meaning:** read alone, the chunk's first sentence says "
+        f"\"{one_line(first_sentence)}\" without its opening \"{example['opening_sentence_in_previous_chunk']}\", "
+        f"and its last sentence \"{last_fragment}\" never reaches \"{example['closing_sentence_in_next_chunk']}\". "
+        "A rule quoted from it is missing its subject, condition or outcome, and the missing "
+        "half is not in the context to correct it.",
+        "",
+    ]
+    return lines
+
+
+def chunking_section(rag):
+    sections = pd.DataFrame(rag["section_chunks"]).set_index("chunk_id")
+    sections["characters"] = sections["end"] - sections["start"]
+    fixed = pd.DataFrame(rag["fixed_chunks"]).set_index("chunk_id")
+    fixed["policies overlapped"] = fixed["policy_ids"].map(", ".join)
+    lines = [
+        "## 1. Chunking",
+        "",
+        "Two chunkers in `src/rag.py`:",
+        "",
+        "- `section_chunks`: one chunk per policy section, split at each `## Pxx - Title` "
+        "heading, keeping the policy ID, title and the section's original text.",
+        f"- `fixed_chunks`: the whole handbook ({rag['handbook_characters']:,} characters, "
+        f"including the `# Care Policy Handbook` title) cut every {rag['fixed_chunk_size']} "
+        "characters, ignoring words, sentences and sections.",
+        "",
+        markdown_table(pd.DataFrame({"chunks": {"section chunker": len(sections),
+                                                "fixed-size chunker": len(fixed)}}),
+                       index_label="chunker"),
+        "",
+        markdown_table(sections[["title", "characters"]], index_label="section chunk"),
+        "",
+        markdown_table(fixed[["start", "end", "policies overlapped"]], index_label="fixed chunk"),
+        "",
+        "### Three fixed-size chunks that cut words and sentences",
+        "",
+        "Newlines are shown as ⏎.",
+        "",
+    ]
+    for example in rag["broken_examples"]:
+        lines += broken_example_lines(example)
+    return lines
+
+
+# ---------------------------------------------------------------------- main
+def rag_report(rag):
+    lines = ["# RAG report (Part D)", "",
+             "Written by `python -m src.part_d_reports` from the output of "
+             "`python -m src.rag`.", ""]
+    if "section_chunks" in rag:
+        lines += chunking_section(rag)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def main():
+    RAG_REPORT.write_text(rag_report(load_json(RAG_RESULTS)), encoding="utf-8")
+    print(f"wrote {RAG_REPORT.name}")
+
+
+if __name__ == "__main__":
+    main()

@@ -39,6 +39,13 @@ TICKET_TFIDF_MODEL = MODELS_DIR / "ticket_tfidf_v1.pkl"
 TICKET_MLP_MODEL = MODELS_DIR / "ticket_mlp_v1.pt"
 TEXT_REPORT = DOCS_DIR / "text_report.md"
 
+# Part D
+SECTION_STORE = PROCESSED_DIR / "policy_store_sections.jsonl"
+FIXED_STORE = PROCESSED_DIR / "policy_store_fixed.jsonl"
+RAG_RESULTS = MODELS_DIR / "rag_results.json"
+RAG_REPORT = DOCS_DIR / "rag_report.md"
+SYSTEM_PROMPT = PROMPTS_DIR / "system_prompt.md"
+
 # Sentence embeddings (Parts C, D and E). Downloaded once from the public
 # Hugging Face hub on first use, then loaded from the local cache.
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
