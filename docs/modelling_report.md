@@ -194,3 +194,24 @@ Out-of-bag score (accuracy on each tree's unseen training rows): 0.9041 for the 
 **Do the top features make business sense?** Yes: the top of the list (`delay_min`, `delay_ratio`, `actual_delivery_min`, `restaurant_rating`) is how late the order was and how good the restaurant is, the operational failures that make customers ask for money back. Customer descriptors (age, city tier) are not in the top ten, which fits a refund being triggered by what went wrong with this order rather than by who ordered it.
 
 **No real signal** (mean permutation importance not more than two standard deviations above zero): `value_per_item`, `promised_eta_min`, `order_hour`, `delivery_distance_km`, `avg_order_value_inr`, `items_count`. Shuffling them does not lower test ROC AUC, so their impurity importance comes from the forest splitting on many-valued numeric columns, not from information about refunds. The features that do carry signal are `delay_min`, `delay_ratio`, `actual_delivery_min`, `restaurant_rating`.
+
+## 8. Fairness check (city tier)
+
+Champion (tuned XGBoost) on the test set at RISK_THRESHOLD = 0.2, split by `city_tier_metro`.
+
+| group | test orders | positives (refunds) | predicted risky | share predicted risky | recall | precision | mean delay (min) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Metro | 634 | 67 | 72 | 0.1136 | 0.4328 | 0.4028 | 13.9038 |
+| Tier-2 | 166 | 18 | 32 | 0.1928 | 0.5556 | 0.3125 | 18.4880 |
+
+| measure | Metro | Tier-2 | absolute gap | acceptable? |
+| --- | --- | --- | --- | --- |
+| share predicted risky (demographic parity) | 0.1136 | 0.1928 | 0.0792 | yes |
+| recall (equalized odds) | 0.4328 | 0.5556 | 0.1227 | no |
+| precision | 0.4028 | 0.3125 | 0.0903 | yes |
+
+Gaps above 0.1 are not accepted. On that rule the recall (equalized odds) gap is not acceptable; every other gap is within the limit.
+
+Tier-2 orders are flagged more often, and the Tier-2 group has the higher recall, so Metro refunds are the ones more often missed. Part of the difference is real: Tier-2 test orders are on average 4.6 minutes later, and delay is the strongest refund driver, so a fair model is expected to flag them more. **Mitigation if the gap persists:** choose a separate threshold for each tier on cross-validated training predictions so that recall is equal (a lower threshold for Metro), and re-check the gaps on fresh data.
+
+**These gaps are indicative only.** Tier-2 has 166 test orders and only 18 refunds, so a single Tier-2 refund caught or missed moves its recall by 0.056; a recall gap of 0.123 is about 2.2 orders' worth.

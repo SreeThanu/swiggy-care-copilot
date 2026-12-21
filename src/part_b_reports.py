@@ -408,6 +408,73 @@ def regularization_section(train):
     ]
 
 
+# ------------------------------------------------------------------ fairness
+FAIRNESS_MEASURES = {
+    "predicted_risky_share": "share predicted risky (demographic parity)",
+    "recall": "recall (equalized odds)",
+    "precision": "precision",
+}
+
+
+def fairness_section(train):
+    fair = train["fairness"]
+    groups = pd.DataFrame(fair["groups"]).T[
+        ["orders", "positives", "predicted_risky", "predicted_risky_share", "recall", "precision",
+         "mean_delay_min"]]
+    groups.columns = ["test orders", "positives (refunds)", "predicted risky",
+                      "share predicted risky", "recall", "precision", "mean delay (min)"]
+    later = max(["Metro", "Tier-2"], key=lambda g: fair["groups"][g]["mean_delay_min"])
+    gaps = pd.DataFrame({
+        "Metro": {label: fair["groups"]["Metro"][key] for key, label in FAIRNESS_MEASURES.items()},
+        "Tier-2": {label: fair["groups"]["Tier-2"][key] for key, label in FAIRNESS_MEASURES.items()},
+        "absolute gap": {label: fair["gaps"][key] for key, label in FAIRNESS_MEASURES.items()},
+        "acceptable?": {label: "yes" if fair["acceptable"][key] else "no"
+                        for key, label in FAIRNESS_MEASURES.items()},
+    })
+    tier2 = fair["groups"]["Tier-2"]
+    one_order_recall = 1 / tier2["positives"] if tier2["positives"] else float("nan")
+    higher_recall = max(["Metro", "Tier-2"], key=lambda g: fair["groups"][g]["recall"])
+    lower_recall = "Metro" if higher_recall == "Tier-2" else "Tier-2"
+    higher_share = max(["Metro", "Tier-2"], key=lambda g: fair["groups"][g]["predicted_risky_share"])
+    failing = [FAIRNESS_MEASURES[key] for key, ok in fair["acceptable"].items() if not ok]
+
+    verdict = (
+        f"Gaps above {fair['gap_limit']} are not accepted. On that rule the "
+        + (f"{', '.join(failing)} gap{'s are' if len(failing) > 1 else ' is'} not acceptable"
+           if failing else "gaps are all acceptable")
+        + "; every other gap is within the limit." if failing else
+        f"Gaps above {fair['gap_limit']} are not accepted; all gaps here are within that limit."
+    )
+    return [
+        "## 8. Fairness check (city tier)",
+        "",
+        f"Champion ({train['selection']['champion']}) on the test set at RISK_THRESHOLD = "
+        f"{fair['threshold']}, split by `city_tier_metro`.",
+        "",
+        markdown_table(groups, index_label="group", decimals=4),
+        "",
+        markdown_table(gaps, index_label="measure", decimals=4),
+        "",
+        verdict,
+        "",
+        f"{higher_share} orders are flagged more often, and the {higher_recall} group has the "
+        f"higher recall, so {lower_recall} refunds are the ones more often missed."
+        + (f" Part of the difference is real: {later} test orders are on average "
+           f"{abs(fair['groups']['Tier-2']['mean_delay_min'] - fair['groups']['Metro']['mean_delay_min']):.1f}"
+           f" minutes later, and delay is the strongest refund driver, so a fair model is "
+           f"expected to flag them more." if later == higher_share else "")
+        + f" **Mitigation if the gap persists:** choose a separate threshold for each tier on "
+        f"cross-validated training predictions so that recall is equal (a lower threshold for "
+        f"{lower_recall}), and re-check the gaps on fresh data.",
+        "",
+        f"**These gaps are indicative only.** Tier-2 has {tier2['orders']} test orders and only "
+        f"{tier2['positives']} refunds, so a single Tier-2 refund caught or missed moves its "
+        f"recall by {one_order_recall:.3f}; a recall gap of {fair['gaps']['recall']:.3f} is about "
+        f"{fair['gaps']['recall'] / one_order_recall:.1f} orders' worth.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def modelling_report(seg, train):
     lines = ["# Modelling report (Part B)", "",
@@ -427,6 +494,8 @@ def modelling_report(seg, train):
         lines += threshold_section(train)
     if "regularization" in train:
         lines += regularization_section(train)
+    if "fairness" in train:
+        lines += fairness_section(train)
     return "\n".join(lines).rstrip() + "\n"
 
 

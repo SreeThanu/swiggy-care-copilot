@@ -67,6 +67,10 @@ REGULARIZATION_SOLVER = "saga"
 TOP_FEATURES = 10
 PERMUTATION_REPEATS = 10
 
+# Fairness: absolute gaps up to this size between Metro and Tier-2 are called
+# acceptable in the report (indicative only, given the small Tier-2 sample).
+FAIRNESS_GAP_LIMIT = 0.10
+
 # Identifiers, the target and the text label distance_band (its ordinal code
 # distance_band_code is kept) never enter the model. segment is replaced by
 # its one-hot columns.
@@ -298,6 +302,40 @@ def feature_importances(forest, x_test, y_test):
     return rows
 
 
+# ------------------------------------------------------------------ fairness
+def group_rates(y_true, probabilities, threshold):
+    """Sample size, positives, share predicted risky, recall and precision."""
+    predicted = (np.asarray(probabilities) >= threshold).astype(int)
+    return {
+        "orders": int(len(y_true)),
+        "positives": int(np.sum(y_true)),
+        "predicted_risky": int(predicted.sum()),
+        "predicted_risky_share": float(predicted.mean()),
+        "recall": float(recall_score(y_true, predicted, zero_division=0)),
+        "precision": float(precision_score(y_true, predicted, zero_division=0)),
+    }
+
+
+def fairness_by_city_tier(x_test, y_test, probabilities, threshold):
+    """Demographic parity (share predicted risky) and equalized odds (recall,
+    precision) for Metro and Tier-2, with the absolute gap for each measure."""
+    is_metro = x_test["city_tier_metro"].to_numpy() == 1
+    probabilities = np.asarray(probabilities)
+    y_values = y_test.to_numpy()
+    groups = {
+        "Metro": group_rates(y_values[is_metro], probabilities[is_metro], threshold),
+        "Tier-2": group_rates(y_values[~is_metro], probabilities[~is_metro], threshold),
+    }
+    # Mean delivery delay per group, to explain part of any difference.
+    groups["Metro"]["mean_delay_min"] = float(x_test.loc[is_metro, "delay_min"].mean())
+    groups["Tier-2"]["mean_delay_min"] = float(x_test.loc[~is_metro, "delay_min"].mean())
+    gaps = {measure: abs(groups["Metro"][measure] - groups["Tier-2"][measure])
+            for measure in ["predicted_risky_share", "recall", "precision"]}
+    return {"threshold": float(threshold), "groups": groups, "gaps": gaps,
+            "gap_limit": FAIRNESS_GAP_LIMIT,
+            "acceptable": {measure: bool(gap <= FAIRNESS_GAP_LIMIT) for measure, gap in gaps.items()}}
+
+
 def main():
     order_model = pd.read_csv(ORDERS_MODEL)
     segmenter = joblib.load(SEGMENTER)
@@ -402,6 +440,12 @@ def main():
     print(f"zeros: L2 {regularization['L2']['zero_coefficients']}, "
           f"L1 {regularization['L1']['zero_coefficients']}; removed {regularization['removed_by_l1']}")
     print(pd.DataFrame(results["importance"]["rows"]).round(4).to_string(index=False))
+
+    # Task 8: fairness check of the champion at the chosen threshold
+    results["fairness"] = fairness_by_city_tier(x_test, y_test, champion_test_probabilities,
+                                                results["threshold"]["cheapest"])
+    print(pd.DataFrame(results["fairness"]["groups"]).T.round(4).to_string())
+    print("gaps", {k: round(v, 4) for k, v in results["fairness"]["gaps"].items()})
 
     TRAIN_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
