@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# macOS (the T7 is often exFAT, where macOS writes ._ metadata files)
+.DS_Store
+._*
