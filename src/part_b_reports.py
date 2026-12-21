@@ -278,7 +278,23 @@ def tuning_section(train):
            f", larger than its fold standard deviation ({champion_std:.4f}).")
         + f" The best untuned baseline by the same rule is the {selection['best_untuned']}.",
         "",
+        "### Confusion counts and metrics of every model (test set, threshold 0.5)",
+        "",
+        markdown_table(all_models_table(train), index_label="model", decimals=4),
+        "",
     ]
+
+
+def all_models_table(train):
+    """TP, FP, FN, TN and the four metrics for the three untuned and two tuned models."""
+    summaries = {**train["untuned"],
+                 **{name: train["tuning"][name] for name in ["tuned random forest", "tuned XGBoost"]}}
+    rows = {}
+    for name, summary in summaries.items():
+        test = summary["test"]
+        rows[name] = {"TP": test["tp"], "FP": test["fp"], "FN": test["fn"], "TN": test["tn"],
+                      **metric_row(test)}
+    return pd.DataFrame(rows).T
 
 
 # ----------------------------------------------------------------- threshold

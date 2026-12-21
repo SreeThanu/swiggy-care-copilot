@@ -132,6 +132,16 @@ All five candidates ranked by CV average precision on the same training folds:
 
 **The champion is the tuned XGBoost, picked by its cross-validated score, not by test score.** Its lead over the logistic regression is 0.0023, smaller than its own fold standard deviation (0.0547), so the two are close; the rule fixed in advance (highest CV score wins) still decides. The best untuned baseline by the same rule is the logistic regression.
 
+### Confusion counts and metrics of every model (test set, threshold 0.5)
+
+| model | TP | FP | FN | TN | precision | recall | F1 | ROC AUC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| logistic regression | 18 | 2 | 67 | 713 | 0.9000 | 0.2118 | 0.3429 | 0.7892 |
+| random forest | 17 | 1 | 68 | 714 | 0.9444 | 0.2000 | 0.3301 | 0.7483 |
+| XGBoost | 18 | 10 | 67 | 705 | 0.6429 | 0.2118 | 0.3186 | 0.6918 |
+| tuned random forest | 15 | 0 | 70 | 715 | 1 | 0.1765 | 0.3000 | 0.7880 |
+| tuned XGBoost | 18 | 1 | 67 | 714 | 0.9474 | 0.2118 | 0.3462 | 0.7976 |
+
 ## 6. Decision threshold with a cost
 
 Champion: tuned XGBoost. Each false positive costs INR 15 (a proactive check on an order that would not have been refunded) and each false negative costs INR 120 (a refund that was not prevented): cost = 15 x FP + 120 x FN, on the 800 test orders.

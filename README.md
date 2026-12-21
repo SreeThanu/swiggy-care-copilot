@@ -41,6 +41,7 @@ python -m src.part_a_reports    # docs/data_audit.md, docs/eda_findings.md
 python -m src.segments          # data/processed/customer_segments.csv, data/processed/orders_model.csv, models/segmenter.pkl
 python -m src.train             # models/model_v1.pkl, models/model_v2.pkl, models/train_results.json (about 1 minute)
 python -m src.part_b_reports    # docs/modelling_report.md, models/model_registry.md
+python -m src.check_part_b      # Part B acceptance checks: prints PASS/FAIL for each, writes nothing
 ```
 
 Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Parts C to F are added here as each Part is built.
