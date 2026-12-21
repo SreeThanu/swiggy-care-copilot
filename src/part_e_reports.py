@@ -45,6 +45,74 @@ def tools_section(agent):
     ]
 
 
+# ---------------------------------------------------------------- agent loop
+def shown_observation(step):
+    """A trace observation for a table cell; policy search results as IDs and scores."""
+    observation = step["observation"]
+    if step["action"] == "search_policy" and isinstance(observation, dict) and "results" in observation:
+        observation = {"results": [f"{r['chunk_id']} {r['score']:.4f}" for r in observation["results"]]}
+    return observation
+
+
+def trace_table(run):
+    steps = [{**step, "observation": shown_observation(step)} for step in run["trace"]]
+    rows = [{"thought": step["thought"], "action": step["action"],
+             "action_input": compact(step["action_input"]) if not isinstance(step["action_input"], str)
+             else step["action_input"],
+             "observation": compact(step["observation"]) if not isinstance(step["observation"], str)
+             else step["observation"]} for step in steps]
+    return markdown_table(pd.DataFrame(rows, index=range(1, len(rows) + 1)), index_label="step")
+
+
+def tools_called_text(run):
+    return ", ".join(run["tools_called"]) if run["tools_called"] else "none (no tool called)"
+
+
+def agent_loop_section(agent):
+    rules = pd.DataFrame(agent["rules"]).set_index("id")
+    rules["tools (in order)"] = rules["tools"].map(lambda t: ", ".join(t) if t else "none")
+    lines = [
+        "## 2. Agent loop and rule table",
+        "",
+        "`run_agent(message, session)` in `src/agent.py` runs four stages:",
+        "",
+        "1. **Perceive**: an input dictionary with the raw text, any order ID found by the regular "
+        "expression `ORD\\d*` (well-formed only if it is ORD plus exactly six digits), the ticket "
+        "category and confidence from Part C `classify_ticket`, and the key facts learned this turn.",
+        "2. **Reason**: validate first (empty message, malformed order ID), then pick the first "
+        "matching rule of the table below and record a one-sentence Thought.",
+        "3. **Act**: call that rule's tools.",
+        "4. **Observe**: put the tool results in the Context section through Part D "
+        "`build_prompt`, with the chunk that should answer first, and call `mock_llm`.",
+        "",
+        "The rule table is the `RULES` constant in `src/agent.py`; this table is printed from it, "
+        "and `src/check_part_e.py` runs a probe message for every rule and asserts the tools "
+        "called match. Rules are tried top to bottom; the first match wins.",
+        "",
+        markdown_table(rules[["name", "when", "tools (in order)", "first_context"]],
+                       index_label="rule"),
+        "",
+        "Notes on the table:",
+        "",
+        "- The ticket category only matters in R6 (category `late_delivery` counts as being about "
+        "lateness) and in the Thought of R8. An order ID in the message always triggers "
+        "`get_order_details` and `check_delay_compensation` (R3), whatever the category.",
+        "- `predict_refund_risk` runs for every order that exists. Its result goes into the "
+        "Context as a `[RISK]` chunk after the compensation result, so it reaches the prompt "
+        "but never the customer's answer (mock_llm reads only the first chunk).",
+        "- Every prompt also carries the key facts and the two recalled turns as `[MEMORY]` "
+        "chunks after the answering chunk, and the buffer view as the conversation history.",
+        "- \"Tools called\" is recorded per turn as its own list, separate from the trace, so "
+        "an empty list means no tool was called.",
+        "",
+    ]
+    for run in agent["example_runs"]:
+        lines += [f"Example trace: \"{run['message']}\" (rule {run['rule']}; tools called: "
+                  f"{tools_called_text(run)})", "", trace_table(run), "",
+                  f"Answer: {run['answer']}", ""]
+    return lines
+
+
 # ---------------------------------------------------------------------- main
 def agent_report(agent):
     lines = ["# Agent report (Part E)", "",
@@ -52,6 +120,8 @@ def agent_report(agent):
              "and `python -m src.agent`.", ""]
     if "tool_examples" in agent:
         lines += tools_section(agent)
+    if "rules" in agent and "example_runs" in agent:
+        lines += agent_loop_section(agent)
     return "\n".join(lines).rstrip() + "\n"
 
 

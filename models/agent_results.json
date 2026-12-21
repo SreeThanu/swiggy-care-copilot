@@ -80,5 +80,239 @@
     "check_delay_compensation": "Apply policy P01 exactly: a delay of 60 minutes or more earns INR 100, 30 minutes or more INR 50, otherwise INR 0. Returns order_id, delay_min, compensation_inr and policy_id (\"P01\"), plus promised_eta_min and actual_delivery_min; or {\"error\": ...}.",
     "predict_refund_risk": "Refund-risk probability of an order from models/model_v2.pkl. Builds the order's features with the Part A build_features (inside predict_one) and returns order_id, risk_probability, threshold, at_or_above_threshold and model_version; or {\"error\": ...}.",
     "search_policy": "Retrieve the top 3 policy sections for a query (Part D retrieve). Returns the query and a list of results, each with chunk_id, policy_id, text and cosine score, highest score first."
-  }
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "name": "empty message",
+      "when": "the message is empty or whitespace only",
+      "tools": [],
+      "first_context": "none: polite refusal, no prompt"
+    },
+    {
+      "id": "R2",
+      "name": "malformed order ID",
+      "when": "the message contains an ORD token that is not ORD plus exactly six digits",
+      "tools": [],
+      "first_context": "none: polite refusal, no prompt"
+    },
+    {
+      "id": "R3",
+      "name": "order ID in message",
+      "when": "the message contains a well-formed order ID (whatever its ticket category)",
+      "tools": [
+        "get_order_details",
+        "check_delay_compensation",
+        "predict_refund_risk"
+      ],
+      "first_context": "[P01] compensation result; if get_order_details returns not found, stop there and refuse politely"
+    },
+    {
+      "id": "R4",
+      "name": "key-facts question",
+      "when": "the message asks about remembered facts (\"remind me\", \"my name\", \"which order\", \"who am I\", \"my city\")",
+      "tools": [],
+      "first_context": "[MEMORY] key facts"
+    },
+    {
+      "id": "R5",
+      "name": "recall question",
+      "when": "the message asks about an earlier turn (\"what did I ask/say/tell\", \"earlier\", \"previously\")",
+      "tools": [],
+      "first_context": "[MEMORY] most similar earlier user turn, with turn number and similarity"
+    },
+    {
+      "id": "R6",
+      "name": "lateness with remembered order",
+      "when": "the message is about lateness or compensation (a lateness word, or ticket category late_delivery) and key facts hold a last order ID",
+      "tools": [
+        "get_order_details",
+        "check_delay_compensation",
+        "predict_refund_risk"
+      ],
+      "first_context": "[P01] compensation result for the remembered order"
+    },
+    {
+      "id": "R7",
+      "name": "introduction",
+      "when": "the message gave a name or city this turn and asks no question (no \"?\")",
+      "tools": [],
+      "first_context": "[MEMORY] key facts (acknowledgement)"
+    },
+    {
+      "id": "R8",
+      "name": "policy question",
+      "when": "any other message",
+      "tools": [
+        "search_policy"
+      ],
+      "first_context": "top policy section [Pxx]; the context is marked INSUFFICIENT when the top-1 score is below MIN_SCORE (0.21)"
+    }
+  ],
+  "example_runs": [
+    {
+      "turn": 1,
+      "message": "How long does a card refund take?",
+      "answer": "Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
+      "trace": [
+        {
+          "thought": "A policy question or issue (category refund_status): search the care policies.",
+          "action": "search_policy",
+          "action_input": "How long does a card refund take?",
+          "observation": {
+            "query": "How long does a card refund take?",
+            "results": [
+              {
+                "chunk_id": "P02",
+                "policy_id": "P02",
+                "text": "## P02 - Refund Timelines\nApproved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.",
+                "score": 0.7221833984980168
+              },
+              {
+                "chunk_id": "P01",
+                "policy_id": "P01",
+                "text": "## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.",
+                "score": 0.3789564897386761
+              },
+              {
+                "chunk_id": "P05",
+                "policy_id": "P05",
+                "text": "## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.",
+                "score": 0.372387852702608
+              }
+            ]
+          }
+        },
+        {
+          "thought": "Answer from the first Context chunk through the mock LLM.",
+          "action": "mock_llm",
+          "action_input": {
+            "context_tags": [
+              "P02",
+              "P01",
+              "P05",
+              "MEMORY"
+            ],
+            "sufficient": true,
+            "history_turns": 0
+          },
+          "observation": "Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]"
+        }
+      ],
+      "tools_called": [
+        "search_policy"
+      ],
+      "rule": "R8",
+      "perceived": {
+        "text": "How long does a card refund take?",
+        "order_id": null,
+        "malformed_order_id": null,
+        "category": "refund_status",
+        "category_confidence": 0.9492330551147461,
+        "facts_learned": {}
+      },
+      "order_id_used": null,
+      "buffer_view": {
+        "view_tokens": 0,
+        "view_turns": 0,
+        "buffer_turns": 0,
+        "buffer_tokens": 0,
+        "dropped": false
+      },
+      "recalled": [],
+      "memory_source": null,
+      "sufficient": true,
+      "answer_words": 47
+    },
+    {
+      "turn": 1,
+      "message": "ORD000266 was delivered so late, what do I get?",
+      "answer": "Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01]",
+      "trace": [
+        {
+          "thought": "The message names order ORD000266: look it up, apply P01 compensation and score refund risk, whatever the category (wrong_or_missing_item).",
+          "action": "get_order_details",
+          "action_input": "ORD000266",
+          "observation": {
+            "order_id": "ORD000266",
+            "city": "Bengaluru",
+            "payment_mode": "UPI",
+            "promised_eta_min": 30,
+            "actual_delivery_min": 134,
+            "delay_min": 104,
+            "order_value_inr": 406.0,
+            "membership_level": "Gold"
+          }
+        },
+        {
+          "thought": "Order ORD000266 exists: apply policy P01 to its delay.",
+          "action": "check_delay_compensation",
+          "action_input": "ORD000266",
+          "observation": {
+            "order_id": "ORD000266",
+            "delay_min": 104,
+            "compensation_inr": 100,
+            "policy_id": "P01",
+            "promised_eta_min": 30,
+            "actual_delivery_min": 134
+          }
+        },
+        {
+          "thought": "Score refund risk for the care team (kept out of the answer).",
+          "action": "predict_refund_risk",
+          "action_input": "ORD000266",
+          "observation": {
+            "order_id": "ORD000266",
+            "risk_probability": 0.7834393382072449,
+            "threshold": 0.2,
+            "at_or_above_threshold": true,
+            "model_version": "v2"
+          }
+        },
+        {
+          "thought": "Answer from the first Context chunk through the mock LLM.",
+          "action": "mock_llm",
+          "action_input": {
+            "context_tags": [
+              "P01",
+              "ORDER",
+              "RISK",
+              "MEMORY"
+            ],
+            "sufficient": true,
+            "history_turns": 0
+          },
+          "observation": "Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01]"
+        }
+      ],
+      "tools_called": [
+        "get_order_details",
+        "check_delay_compensation",
+        "predict_refund_risk"
+      ],
+      "rule": "R3",
+      "perceived": {
+        "text": "ORD000266 was delivered so late, what do I get?",
+        "order_id": "ORD000266",
+        "malformed_order_id": null,
+        "category": "wrong_or_missing_item",
+        "category_confidence": 0.497103750705719,
+        "facts_learned": {
+          "last_order_id": "ORD000266"
+        }
+      },
+      "order_id_used": "ORD000266",
+      "buffer_view": {
+        "view_tokens": 0,
+        "view_turns": 0,
+        "buffer_turns": 0,
+        "buffer_tokens": 0,
+        "dropped": false
+      },
+      "recalled": [],
+      "memory_source": null,
+      "sufficient": true,
+      "answer_words": 34
+    }
+  ]
 }

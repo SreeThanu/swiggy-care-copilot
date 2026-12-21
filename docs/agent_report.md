@@ -23,3 +23,52 @@ Recorded calls (`python -m src.tools`):
 | 4 | check_delay_compensation | ORD000266 | {"order_id": "ORD000266", "delay_min": 104, "compensation_inr": 100, "policy_id": "P01", "promised_eta_min": 30, "actual_delivery_min": 134} |
 | 5 | predict_refund_risk | ORD000266 | {"order_id": "ORD000266", "risk_probability": 0.7834393382072449, "threshold": 0.2, "at_or_above_threshold": true, "model_version": "v2"} |
 | 6 | search_policy | How long does a card refund take? | {"query": "How long does a card refund take?", "results": [{"chunk_id": "P02", "score": 0.7222}, {"chunk_id": "P01", "score": 0.379}, {"chunk_id": "P05", "score": 0.3724}]} |
+
+## 2. Agent loop and rule table
+
+`run_agent(message, session)` in `src/agent.py` runs four stages:
+
+1. **Perceive**: an input dictionary with the raw text, any order ID found by the regular expression `ORD\d*` (well-formed only if it is ORD plus exactly six digits), the ticket category and confidence from Part C `classify_ticket`, and the key facts learned this turn.
+2. **Reason**: validate first (empty message, malformed order ID), then pick the first matching rule of the table below and record a one-sentence Thought.
+3. **Act**: call that rule's tools.
+4. **Observe**: put the tool results in the Context section through Part D `build_prompt`, with the chunk that should answer first, and call `mock_llm`.
+
+The rule table is the `RULES` constant in `src/agent.py`; this table is printed from it, and `src/check_part_e.py` runs a probe message for every rule and asserts the tools called match. Rules are tried top to bottom; the first match wins.
+
+| rule | name | when | tools (in order) | first_context |
+| --- | --- | --- | --- | --- |
+| R1 | empty message | the message is empty or whitespace only | none | none: polite refusal, no prompt |
+| R2 | malformed order ID | the message contains an ORD token that is not ORD plus exactly six digits | none | none: polite refusal, no prompt |
+| R3 | order ID in message | the message contains a well-formed order ID (whatever its ticket category) | get_order_details, check_delay_compensation, predict_refund_risk | [P01] compensation result; if get_order_details returns not found, stop there and refuse politely |
+| R4 | key-facts question | the message asks about remembered facts ("remind me", "my name", "which order", "who am I", "my city") | none | [MEMORY] key facts |
+| R5 | recall question | the message asks about an earlier turn ("what did I ask/say/tell", "earlier", "previously") | none | [MEMORY] most similar earlier user turn, with turn number and similarity |
+| R6 | lateness with remembered order | the message is about lateness or compensation (a lateness word, or ticket category late_delivery) and key facts hold a last order ID | get_order_details, check_delay_compensation, predict_refund_risk | [P01] compensation result for the remembered order |
+| R7 | introduction | the message gave a name or city this turn and asks no question (no "?") | none | [MEMORY] key facts (acknowledgement) |
+| R8 | policy question | any other message | search_policy | top policy section [Pxx]; the context is marked INSUFFICIENT when the top-1 score is below MIN_SCORE (0.21) |
+
+Notes on the table:
+
+- The ticket category only matters in R6 (category `late_delivery` counts as being about lateness) and in the Thought of R8. An order ID in the message always triggers `get_order_details` and `check_delay_compensation` (R3), whatever the category.
+- `predict_refund_risk` runs for every order that exists. Its result goes into the Context as a `[RISK]` chunk after the compensation result, so it reaches the prompt but never the customer's answer (mock_llm reads only the first chunk).
+- Every prompt also carries the key facts and the two recalled turns as `[MEMORY]` chunks after the answering chunk, and the buffer view as the conversation history.
+- "Tools called" is recorded per turn as its own list, separate from the trace, so an empty list means no tool was called.
+
+Example trace: "How long does a card refund take?" (rule R8; tools called: search_policy)
+
+| step | thought | action | action_input | observation |
+| --- | --- | --- | --- | --- |
+| 1 | A policy question or issue (category refund_status): search the care policies. | search_policy | How long does a card refund take? | {"results": ["P02 0.7222", "P01 0.3790", "P05 0.3724"]} |
+| 2 | Answer from the first Context chunk through the mock LLM. | mock_llm | {"context_tags": ["P02", "P01", "P05", "MEMORY"], "sufficient": true, "history_turns": 0} | Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] |
+
+Answer: Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]
+
+Example trace: "ORD000266 was delivered so late, what do I get?" (rule R3; tools called: get_order_details, check_delay_compensation, predict_refund_risk)
+
+| step | thought | action | action_input | observation |
+| --- | --- | --- | --- | --- |
+| 1 | The message names order ORD000266: look it up, apply P01 compensation and score refund risk, whatever the category (wrong_or_missing_item). | get_order_details | ORD000266 | {"order_id": "ORD000266", "city": "Bengaluru", "payment_mode": "UPI", "promised_eta_min": 30, "actual_delivery_min": 134, "delay_min": 104, "order_value_inr": 406.0, "membership_level": "Gold"} |
+| 2 | Order ORD000266 exists: apply policy P01 to its delay. | check_delay_compensation | ORD000266 | {"order_id": "ORD000266", "delay_min": 104, "compensation_inr": 100, "policy_id": "P01", "promised_eta_min": 30, "actual_delivery_min": 134} |
+| 3 | Score refund risk for the care team (kept out of the answer). | predict_refund_risk | ORD000266 | {"order_id": "ORD000266", "risk_probability": 0.7834393382072449, "threshold": 0.2, "at_or_above_threshold": true, "model_version": "v2"} |
+| 4 | Answer from the first Context chunk through the mock LLM. | mock_llm | {"context_tags": ["P01", "ORDER", "RISK", "MEMORY"], "sufficient": true, "history_turns": 0} | Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01] |
+
+Answer: Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 a delay of 60 minutes or more earns a INR 100 wallet credit, added automatically within 24 hours. [P01]
