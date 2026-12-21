@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 from sklearn.metrics.pairwise import cosine_similarity
 
 from src.config import EMBEDDING_DIM, FIXED_STORE, POLICIES_RAW, RAG_RESULTS, SECTION_STORE
@@ -193,6 +194,121 @@ def retrieve(query, k=3, store=SECTION_STORE):
              "text": entries[i]["text"], "score": float(scores[i])} for i in order]
 
 
+# ---------------------------------------------------- retrieval evaluation
+EVALUATION_QUESTIONS = [
+    ("My food reached after an hour, do I get anything for the wait?", "P01"),
+    ("How long until the money is back in my bank account after cancelling?", "P02"),
+    ("They forgot to include my raita", "P03"),
+    ("The biryani was stone cold and soggy when it arrived", "P04"),
+    ("Amount debited from my UPI but the order did not go through", "P05"),
+    ("Can I pay by cash for a 3000 rupee order?", "P06"),
+    ("I changed my mind right after placing the order, any charge?", "P07"),
+    ("Can I use two coupons together?", "P08"),
+    ("I got a new SIM and need to update my registered number", "P09"),
+    ("The app freezes whenever I open the cart", "P10"),
+    ("Do Gold members pay delivery fee on small orders?", "P11"),
+    ("Nobody solved my issue for three days, who do I talk to?", "P12"),
+]
+WORD = re.compile(r"[a-z0-9]+")
+
+# How each question words its need versus how its policy words the rule:
+# (question wording, policy wording). Hand-written, but check_vocabulary_gaps
+# verifies that the question-side content words really are absent from the
+# policy text, so a stated gap is always a real one.
+VOCABULARY_GAPS = {
+    "P01": ("food reached after an hour", "arrives 60 minutes or more after the promised ETA"),
+    "P02": ("money back in my bank account", "refunds go back to the original payment method"),
+    "P03": ("forgot to include", "missing or incorrect item"),
+    "P04": ("soggy", "cold, stale, spilled or unhygienic food"),
+    "P05": ("debited", "deducted"),
+    "P06": ("3000 rupee order", "orders up to 2000 INR"),
+    "P07": ("changed my mind", "cancelled free of charge within 60 seconds"),
+    "P08": ("coupons", "promo code"),
+    "P09": ("new SIM", "registered mobile number can be changed"),
+    "P10": ("freezes", "freezing"),
+    "P11": ("pay ... fee on small", "free delivery on orders above 199 INR"),
+    "P12": ("nobody solved my issue for three days", "unresolved for 48 hours is escalated"),
+}
+
+
+def content_words(text):
+    """Distinct lowercased words of a text with English stop words removed
+    (scikit-learn's list, as in Part C)."""
+    return sorted(set(WORD.findall(text.lower())) - ENGLISH_STOP_WORDS)
+
+
+def keyword_retrieve(query, chunks, k=3):
+    """Keyword baseline: score each chunk by how many of the query's content
+    words it contains, return the top k (ties keep handbook order). Chunks
+    that contain none of the words are not returned."""
+    query_words = content_words(query)
+    scored = []
+    for position, chunk in enumerate(chunks):
+        chunk_words = set(WORD.findall(chunk["text"].lower()))
+        matched = [word for word in query_words if word in chunk_words]
+        if matched:
+            scored.append((-len(matched), position, chunk, matched))
+    scored.sort(key=lambda item: (item[0], item[1]))
+    return [{"chunk_id": chunk["chunk_id"], "policy_ids": [chunk["policy_id"]],
+             "score": -negative, "matched_words": matched}
+            for negative, _, chunk, matched in scored[:k]]
+
+
+def is_hit(result, correct_policy):
+    """A result is correct when its chunk is, or overlaps, the correct policy section."""
+    return correct_policy in result["policy_ids"]
+
+
+def evaluate_method(name, retrieve_top3, questions=EVALUATION_QUESTIONS):
+    """hit@1 and hit@3 of one retrieval method over the labelled questions."""
+    rows = []
+    for question, correct in questions:
+        top = retrieve_top3(question)
+        rows.append({
+            "question": question, "correct": correct,
+            "top1": top[0]["chunk_id"] if top else None,
+            "top1_policies": top[0]["policy_ids"] if top else [],
+            "top1_score": top[0]["score"] if top else 0,
+            "top3": [r["chunk_id"] for r in top],
+            "hit1": bool(top) and is_hit(top[0], correct),
+            "hit3": any(is_hit(r, correct) for r in top),
+            "correct_rank": next((i + 1 for i, r in enumerate(top) if is_hit(r, correct)), None),
+            "matched_words": top[0].get("matched_words") if top else [],
+        })
+    hits1 = sum(r["hit1"] for r in rows)
+    hits3 = sum(r["hit3"] for r in rows)
+    return {"method": name, "rows": rows, "hit1": hits1, "hit3": hits3, "questions": len(rows)}
+
+
+def check_vocabulary_gaps(sections, gaps=VOCABULARY_GAPS):
+    """Assert that no content word of each question-side phrase occurs in its
+    policy's section text."""
+    text_by_policy = {s["policy_id"]: set(WORD.findall(s["text"].lower())) for s in sections}
+    for policy, (question_phrase, _) in gaps.items():
+        overlap = [w for w in content_words(question_phrase) if w in text_by_policy[policy]]
+        assert not overlap, f"{policy}: {overlap} do occur in the policy text"
+
+
+def failure_details(question, correct, top_chunk_text, sections, fixed, handbook):
+    """Data for explaining a miss: query words shared with the wrongly ranked
+    first chunk, query words missing from the correct policy, and words cut
+    by the fixed chunks that cover the correct policy."""
+    section = next(s for s in sections if s["policy_id"] == correct)
+    query = content_words(question)
+    top_words = set(WORD.findall(top_chunk_text.lower()))
+    correct_words = set(WORD.findall(section["text"].lower()))
+    covering = [c for c in fixed if correct in c["policy_ids"]]
+    cuts = []
+    for chunk in covering:
+        edges = chunk_edges(handbook, chunk)
+        if "end_word" in edges and chunk["end"] < section["end"]:
+            cuts.append(edges["end_word"]["word"])
+    return {"shared_with_top1": [w for w in query if w in top_words],
+            "shared_with_correct": [w for w in query if w in correct_words],
+            "fixed_chunks_covering_correct": [c["chunk_id"] for c in covering],
+            "words_cut_inside_correct": cuts}
+
+
 def main():
     handbook = read_policies()
     sections = section_chunks(handbook)
@@ -237,6 +353,30 @@ def main():
         "example_results": [{k: r[k] for k in ("chunk_id", "score")} for r in example],
     }
     print("retrieve example", results["store"]["example_results"])
+
+    # Task 4: evaluate retrieval for both chunkers and the keyword baseline
+    methods = [
+        evaluate_method("semantic, section chunks", lambda q: retrieve(q, 3, SECTION_STORE)),
+        evaluate_method("semantic, fixed-size chunks", lambda q: retrieve(q, 3, FIXED_STORE)),
+        evaluate_method("keyword baseline, section chunks", lambda q: keyword_retrieve(q, sections, 3)),
+    ]
+    check_vocabulary_gaps(sections)
+    texts = {c["chunk_id"]: c["text"] for c in sections + fixed}
+    for method in methods:
+        for row in method["rows"]:
+            if not row["hit1"]:
+                row["failure"] = failure_details(row["question"], row["correct"],
+                                                 texts.get(row["top1"], ""), sections, fixed, handbook)
+    results["evaluation"] = {method["method"]: method for method in methods}
+    results["vocabulary_gaps"] = {policy: {"question_wording": q, "policy_wording": p}
+                                  for policy, (q, p) in VOCABULARY_GAPS.items()}
+    results["titles"] = {s["policy_id"]: s["title"] for s in sections}
+    for method in methods:
+        print(f"{method['method']}: hit@1 {method['hit1']}/12, hit@3 {method['hit3']}/12")
+        for row in method["rows"]:
+            if not row["hit1"]:
+                print("   miss", row["correct"], "->", row["top1"], row["top3"], row["matched_words"],
+                      round(row["top1_score"], 3), "|", row["question"])
     RAG_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 

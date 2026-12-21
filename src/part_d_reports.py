@@ -140,6 +140,121 @@ def store_section(rag):
     ]
 
 
+# ---------------------------------------------------------------- evaluation
+SEMANTIC_SECTIONS = "semantic, section chunks"
+SEMANTIC_FIXED = "semantic, fixed-size chunks"
+KEYWORD = "keyword baseline, section chunks"
+
+
+def quoted(words):
+    return ", ".join(f"\"{w}\"" for w in words)
+
+
+def top1_label(row, method):
+    mark = "hit" if row["hit1"] else "miss"
+    if row["top1"] is None:
+        return "no chunk matched (miss)"
+    if method == SEMANTIC_FIXED:
+        return f"{row['top1']} ({', '.join(row['top1_policies'])}) {row['top1_score']:.3f} ({mark})"
+    if method == KEYWORD:
+        count = int(row["top1_score"])
+        return (f"{row['top1']} ({count} word{'s' if count != 1 else ''}: "
+                f"{', '.join(row['matched_words'])}) ({mark})")
+    return f"{row['top1']} {row['top1_score']:.3f} ({mark})"
+
+
+def semantic_failure_reason(row, method, rag):
+    failure, titles, gaps = row["failure"], rag["titles"], rag["vocabulary_gaps"][row["correct"]]
+    retrieved = ", ".join(f"{p} ({titles[p]})" for p in row["top1_policies"])
+    rank = (f"the correct policy is ranked {row['correct_rank']}" if row["correct_rank"]
+            else "the correct policy is not in the top 3")
+    if failure["shared_with_top1"] and not failure["shared_with_correct"]:
+        reason = (f"the question shares {quoted(failure['shared_with_top1'])} with {retrieved} but "
+                  f"no content word with {row['correct']}, which says \"{gaps['policy_wording']}\" "
+                  f"where the question says \"{gaps['question_wording']}\"; the embedding follows "
+                  "the shared words")
+    elif not failure["shared_with_top1"] and not failure["shared_with_correct"]:
+        reason = (f"no question content word appears in either chunk, so the match rests on general "
+                  f"meaning: \"{gaps['question_wording']}\" reads as a general complaint, which sits "
+                  f"closer to {retrieved} than to {row['correct']}'s \"{gaps['policy_wording']}\"")
+    else:
+        reason = (f"the question shares {quoted(failure['shared_with_top1'])} with {retrieved} as "
+                  f"well as {quoted(failure['shared_with_correct'])} with {row['correct']}")
+    if method == SEMANTIC_FIXED and failure["words_cut_inside_correct"]:
+        reason += (f"; and {row['correct']} is split across "
+                   f"{', '.join(failure['fixed_chunks_covering_correct'])} with "
+                   f"{quoted(failure['words_cut_inside_correct'])} cut in two, so no single chunk "
+                   "holds the whole rule")
+    return f"- **Q{row['number']} ({method})**: top-1 {row['top1']}; {rank}. Likely reason: {reason}."
+
+
+def evaluation_section(rag):
+    evaluation = rag["evaluation"]
+    methods = [SEMANTIC_SECTIONS, SEMANTIC_FIXED, KEYWORD]
+    summary = pd.DataFrame({
+        method: {"hit@1": f"{evaluation[method]['hit1']}/12",
+                 "hit@1 %": 100 * evaluation[method]["hit1"] / evaluation[method]["questions"],
+                 "hit@3": f"{evaluation[method]['hit3']}/12",
+                 "hit@3 %": 100 * evaluation[method]["hit3"] / evaluation[method]["questions"]}
+        for method in methods}).T
+    for number, row in enumerate(evaluation[SEMANTIC_SECTIONS]["rows"], start=1):
+        for method in methods:
+            evaluation[method]["rows"][number - 1]["number"] = number
+    per_question = pd.DataFrame({
+        "question": [r["question"] for r in evaluation[SEMANTIC_SECTIONS]["rows"]],
+        "correct": [r["correct"] for r in evaluation[SEMANTIC_SECTIONS]["rows"]],
+        **{f"top-1: {method}": [top1_label(r, method) for r in evaluation[method]["rows"]]
+           for method in methods},
+    }, index=range(1, 13))
+
+    keyword_rows = evaluation[KEYWORD]["rows"]
+    semantic_rows = evaluation[SEMANTIC_SECTIONS]["rows"]
+    gap_lines = []
+    for keyword_row, semantic_row in zip(keyword_rows, semantic_rows):
+        if not keyword_row["hit1"] and semantic_row["hit1"]:
+            gap = rag["vocabulary_gaps"][keyword_row["correct"]]
+            found = (f"matched only {quoted(keyword_row['matched_words'])} and ranked "
+                     f"{keyword_row['top1']} first" if keyword_row["top1"]
+                     else "matched no chunk at all")
+            gap_lines.append(
+                f"- **Q{keyword_row['number']}** ({keyword_row['correct']}): question says "
+                f"\"{gap['question_wording']}\", policy says \"{gap['policy_wording']}\"; the "
+                f"keyword baseline {found}.")
+    failure_lines = [semantic_failure_reason(row, method, rag)
+                     for method in [SEMANTIC_SECTIONS, SEMANTIC_FIXED]
+                     for row in evaluation[method]["rows"] if not row["hit1"]]
+    return [
+        "## 4. Retrieval evaluation",
+        "",
+        "Twelve labelled in-scope questions. hit@1: the correct policy is the top result; hit@3: "
+        "it is among the top three. A fixed-size chunk counts as correct when it overlaps the "
+        "correct policy section's text. The keyword baseline (`keyword_retrieve`) scores each "
+        "section chunk by how many of the question's distinct words it contains, after "
+        "lowercasing and removing scikit-learn's English stop words; ties keep handbook order "
+        "and a chunk with no matching word is not returned.",
+        "",
+        markdown_table(summary, index_label="method", decimals=1),
+        "",
+        "Every question with the top-1 result of each method (cosine score for the semantic "
+        "methods; matched words for the keyword baseline):",
+        "",
+        markdown_table(per_question, index_label="#"),
+        "",
+        "### Where the keyword baseline fails and semantic retrieval succeeds",
+        "",
+        "Semantic retrieval here is the section-chunk method. The vocabulary gap for each "
+        "(question wording against policy wording; the code checks that the question-side "
+        "words really are absent from the policy):",
+        "",
+        *gap_lines,
+        "",
+        "### Where semantic retrieval fails",
+        "",
+        *failure_lines,
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def rag_report(rag):
     lines = ["# RAG report (Part D)", "",
@@ -151,6 +266,8 @@ def rag_report(rag):
         lines += embeddings_section(rag)
     if "store" in rag:
         lines += store_section(rag)
+    if "evaluation" in rag:
+        lines += evaluation_section(rag)
     return "\n".join(lines).rstrip() + "\n"
 
 

@@ -323,5 +323,899 @@
         "score": 0.40759610821763564
       }
     ]
+  },
+  "evaluation": {
+    "semantic, section chunks": {
+      "method": "semantic, section chunks",
+      "rows": [
+        {
+          "question": "My food reached after an hour, do I get anything for the wait?",
+          "correct": "P01",
+          "top1": "P04",
+          "top1_policies": [
+            "P04"
+          ],
+          "top1_score": 0.4459986091604135,
+          "top3": [
+            "P04",
+            "P01",
+            "P03"
+          ],
+          "hit1": false,
+          "hit3": true,
+          "correct_rank": 2,
+          "matched_words": null,
+          "failure": {
+            "shared_with_top1": [
+              "food",
+              "hour"
+            ],
+            "shared_with_correct": [],
+            "fixed_chunks_covering_correct": [
+              "F00",
+              "F01"
+            ],
+            "words_cut_inside_correct": []
+          }
+        },
+        {
+          "question": "How long until the money is back in my bank account after cancelling?",
+          "correct": "P02",
+          "top1": "P02",
+          "top1_policies": [
+            "P02"
+          ],
+          "top1_score": 0.5339589265496388,
+          "top3": [
+            "P02",
+            "P05",
+            "P07"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "They forgot to include my raita",
+          "correct": "P03",
+          "top1": "P03",
+          "top1_policies": [
+            "P03"
+          ],
+          "top1_score": 0.30798785492860414,
+          "top3": [
+            "P03",
+            "P11",
+            "P08"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "The biryani was stone cold and soggy when it arrived",
+          "correct": "P04",
+          "top1": "P04",
+          "top1_policies": [
+            "P04"
+          ],
+          "top1_score": 0.27628166664892245,
+          "top3": [
+            "P04",
+            "P03",
+            "P05"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Amount debited from my UPI but the order did not go through",
+          "correct": "P05",
+          "top1": "P05",
+          "top1_policies": [
+            "P05"
+          ],
+          "top1_score": 0.5190163109473229,
+          "top3": [
+            "P05",
+            "P06",
+            "P07"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Can I pay by cash for a 3000 rupee order?",
+          "correct": "P06",
+          "top1": "P06",
+          "top1_policies": [
+            "P06"
+          ],
+          "top1_score": 0.5506562646647101,
+          "top3": [
+            "P06",
+            "P08",
+            "P05"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "I changed my mind right after placing the order, any charge?",
+          "correct": "P07",
+          "top1": "P07",
+          "top1_policies": [
+            "P07"
+          ],
+          "top1_score": 0.408788407979282,
+          "top3": [
+            "P07",
+            "P03",
+            "P08"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Can I use two coupons together?",
+          "correct": "P08",
+          "top1": "P08",
+          "top1_policies": [
+            "P08"
+          ],
+          "top1_score": 0.4246495276459284,
+          "top3": [
+            "P08",
+            "P06",
+            "P07"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "I got a new SIM and need to update my registered number",
+          "correct": "P09",
+          "top1": "P09",
+          "top1_policies": [
+            "P09"
+          ],
+          "top1_score": 0.4905378534484248,
+          "top3": [
+            "P09",
+            "P10",
+            "P08"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "The app freezes whenever I open the cart",
+          "correct": "P10",
+          "top1": "P10",
+          "top1_policies": [
+            "P10"
+          ],
+          "top1_score": 0.5306209955528337,
+          "top3": [
+            "P10",
+            "P04",
+            "P06"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Do Gold members pay delivery fee on small orders?",
+          "correct": "P11",
+          "top1": "P11",
+          "top1_policies": [
+            "P11"
+          ],
+          "top1_score": 0.6622873259063107,
+          "top3": [
+            "P11",
+            "P06",
+            "P01"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Nobody solved my issue for three days, who do I talk to?",
+          "correct": "P12",
+          "top1": "P03",
+          "top1_policies": [
+            "P03"
+          ],
+          "top1_score": 0.33223655733672164,
+          "top3": [
+            "P03",
+            "P10",
+            "P05"
+          ],
+          "hit1": false,
+          "hit3": false,
+          "correct_rank": null,
+          "matched_words": null,
+          "failure": {
+            "shared_with_top1": [],
+            "shared_with_correct": [],
+            "fixed_chunks_covering_correct": [
+              "F13",
+              "F14"
+            ],
+            "words_cut_inside_correct": []
+          }
+        }
+      ],
+      "hit1": 10,
+      "hit3": 11,
+      "questions": 12
+    },
+    "semantic, fixed-size chunks": {
+      "method": "semantic, fixed-size chunks",
+      "rows": [
+        {
+          "question": "My food reached after an hour, do I get anything for the wait?",
+          "correct": "P01",
+          "top1": "F04",
+          "top1_policies": [
+            "P03",
+            "P04"
+          ],
+          "top1_score": 0.4104923475936731,
+          "top3": [
+            "F04",
+            "F00",
+            "F08"
+          ],
+          "hit1": false,
+          "hit3": true,
+          "correct_rank": 2,
+          "matched_words": null,
+          "failure": {
+            "shared_with_top1": [
+              "food",
+              "hour"
+            ],
+            "shared_with_correct": [],
+            "fixed_chunks_covering_correct": [
+              "F00",
+              "F01"
+            ],
+            "words_cut_inside_correct": []
+          }
+        },
+        {
+          "question": "How long until the money is back in my bank account after cancelling?",
+          "correct": "P02",
+          "top1": "F02",
+          "top1_policies": [
+            "P02"
+          ],
+          "top1_score": 0.48179953906200373,
+          "top3": [
+            "F02",
+            "F06",
+            "F08"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "They forgot to include my raita",
+          "correct": "P03",
+          "top1": "F03",
+          "top1_policies": [
+            "P02",
+            "P03"
+          ],
+          "top1_score": 0.27396540837982375,
+          "top3": [
+            "F03",
+            "F12",
+            "F13"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "The biryani was stone cold and soggy when it arrived",
+          "correct": "P04",
+          "top1": "F04",
+          "top1_policies": [
+            "P03",
+            "P04"
+          ],
+          "top1_score": 0.2487978685429503,
+          "top3": [
+            "F04",
+            "F02",
+            "F03"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Amount debited from my UPI but the order did not go through",
+          "correct": "P05",
+          "top1": "F05",
+          "top1_policies": [
+            "P04",
+            "P05"
+          ],
+          "top1_score": 0.4708084448012564,
+          "top3": [
+            "F05",
+            "F06",
+            "F07"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Can I pay by cash for a 3000 rupee order?",
+          "correct": "P06",
+          "top1": "F07",
+          "top1_policies": [
+            "P06",
+            "P07"
+          ],
+          "top1_score": 0.49939534408470204,
+          "top3": [
+            "F07",
+            "F00",
+            "F05"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "I changed my mind right after placing the order, any charge?",
+          "correct": "P07",
+          "top1": "F08",
+          "top1_policies": [
+            "P07"
+          ],
+          "top1_score": 0.4781358076761779,
+          "top3": [
+            "F08",
+            "F05",
+            "F14"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Can I use two coupons together?",
+          "correct": "P08",
+          "top1": "F09",
+          "top1_policies": [
+            "P07",
+            "P08"
+          ],
+          "top1_score": 0.379585327834901,
+          "top3": [
+            "F09",
+            "F08",
+            "F07"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "I got a new SIM and need to update my registered number",
+          "correct": "P09",
+          "top1": "F10",
+          "top1_policies": [
+            "P08",
+            "P09"
+          ],
+          "top1_score": 0.36462355538340563,
+          "top3": [
+            "F10",
+            "F11",
+            "F12"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "The app freezes whenever I open the cart",
+          "correct": "P10",
+          "top1": "F12",
+          "top1_policies": [
+            "P10",
+            "P11"
+          ],
+          "top1_score": 0.410987190388394,
+          "top3": [
+            "F12",
+            "F11",
+            "F03"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        },
+        {
+          "question": "Do Gold members pay delivery fee on small orders?",
+          "correct": "P11",
+          "top1": "F07",
+          "top1_policies": [
+            "P06",
+            "P07"
+          ],
+          "top1_score": 0.484038334542712,
+          "top3": [
+            "F07",
+            "F00",
+            "F08"
+          ],
+          "hit1": false,
+          "hit3": false,
+          "correct_rank": null,
+          "matched_words": null,
+          "failure": {
+            "shared_with_top1": [
+              "delivery",
+              "orders"
+            ],
+            "shared_with_correct": [
+              "delivery",
+              "gold",
+              "members",
+              "orders"
+            ],
+            "fixed_chunks_covering_correct": [
+              "F12",
+              "F13"
+            ],
+            "words_cut_inside_correct": [
+              "delivery"
+            ]
+          }
+        },
+        {
+          "question": "Nobody solved my issue for three days, who do I talk to?",
+          "correct": "P12",
+          "top1": "F14",
+          "top1_policies": [
+            "P12"
+          ],
+          "top1_score": 0.3043694010907383,
+          "top3": [
+            "F14",
+            "F12",
+            "F03"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": null
+        }
+      ],
+      "hit1": 10,
+      "hit3": 11,
+      "questions": 12
+    },
+    "keyword baseline, section chunks": {
+      "method": "keyword baseline, section chunks",
+      "rows": [
+        {
+          "question": "My food reached after an hour, do I get anything for the wait?",
+          "correct": "P01",
+          "top1": "P04",
+          "top1_policies": [
+            "P04"
+          ],
+          "top1_score": 2,
+          "top3": [
+            "P04"
+          ],
+          "hit1": false,
+          "hit3": false,
+          "correct_rank": null,
+          "matched_words": [
+            "food",
+            "hour"
+          ],
+          "failure": {
+            "shared_with_top1": [
+              "food",
+              "hour"
+            ],
+            "shared_with_correct": [],
+            "fixed_chunks_covering_correct": [
+              "F00",
+              "F01"
+            ],
+            "words_cut_inside_correct": []
+          }
+        },
+        {
+          "question": "How long until the money is back in my bank account after cancelling?",
+          "correct": "P02",
+          "top1": "P05",
+          "top1_policies": [
+            "P05"
+          ],
+          "top1_score": 1,
+          "top3": [
+            "P05",
+            "P09"
+          ],
+          "hit1": false,
+          "hit3": false,
+          "correct_rank": null,
+          "matched_words": [
+            "money"
+          ],
+          "failure": {
+            "shared_with_top1": [
+              "money"
+            ],
+            "shared_with_correct": [],
+            "fixed_chunks_covering_correct": [
+              "F01",
+              "F02",
+              "F03"
+            ],
+            "words_cut_inside_correct": [
+              "payment",
+              "placed"
+            ]
+          }
+        },
+        {
+          "question": "They forgot to include my raita",
+          "correct": "P03",
+          "top1": null,
+          "top1_policies": [],
+          "top1_score": 0,
+          "top3": [],
+          "hit1": false,
+          "hit3": false,
+          "correct_rank": null,
+          "matched_words": [],
+          "failure": {
+            "shared_with_top1": [],
+            "shared_with_correct": [],
+            "fixed_chunks_covering_correct": [
+              "F03",
+              "F04"
+            ],
+            "words_cut_inside_correct": []
+          }
+        },
+        {
+          "question": "The biryani was stone cold and soggy when it arrived",
+          "correct": "P04",
+          "top1": "P04",
+          "top1_policies": [
+            "P04"
+          ],
+          "top1_score": 1,
+          "top3": [
+            "P04"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": [
+            "cold"
+          ]
+        },
+        {
+          "question": "Amount debited from my UPI but the order did not go through",
+          "correct": "P05",
+          "top1": "P02",
+          "top1_policies": [
+            "P02"
+          ],
+          "top1_score": 2,
+          "top3": [
+            "P02",
+            "P01",
+            "P05"
+          ],
+          "hit1": false,
+          "hit3": true,
+          "correct_rank": 3,
+          "matched_words": [
+            "order",
+            "upi"
+          ],
+          "failure": {
+            "shared_with_top1": [
+              "order",
+              "upi"
+            ],
+            "shared_with_correct": [
+              "order"
+            ],
+            "fixed_chunks_covering_correct": [
+              "F05",
+              "F06"
+            ],
+            "words_cut_inside_correct": [
+              "amount"
+            ]
+          }
+        },
+        {
+          "question": "Can I pay by cash for a 3000 rupee order?",
+          "correct": "P06",
+          "top1": "P01",
+          "top1_policies": [
+            "P01"
+          ],
+          "top1_score": 1,
+          "top3": [
+            "P01",
+            "P02",
+            "P05"
+          ],
+          "hit1": false,
+          "hit3": false,
+          "correct_rank": null,
+          "matched_words": [
+            "order"
+          ],
+          "failure": {
+            "shared_with_top1": [
+              "order"
+            ],
+            "shared_with_correct": [
+              "cash"
+            ],
+            "fixed_chunks_covering_correct": [
+              "F06",
+              "F07"
+            ],
+            "words_cut_inside_correct": []
+          }
+        },
+        {
+          "question": "I changed my mind right after placing the order, any charge?",
+          "correct": "P07",
+          "top1": "P07",
+          "top1_policies": [
+            "P07"
+          ],
+          "top1_score": 3,
+          "top3": [
+            "P07",
+            "P01",
+            "P02"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": [
+            "charge",
+            "order",
+            "placing"
+          ]
+        },
+        {
+          "question": "Can I use two coupons together?",
+          "correct": "P08",
+          "top1": null,
+          "top1_policies": [],
+          "top1_score": 0,
+          "top3": [],
+          "hit1": false,
+          "hit3": false,
+          "correct_rank": null,
+          "matched_words": [],
+          "failure": {
+            "shared_with_top1": [],
+            "shared_with_correct": [],
+            "fixed_chunks_covering_correct": [
+              "F09",
+              "F10"
+            ],
+            "words_cut_inside_correct": [
+              "combinable"
+            ]
+          }
+        },
+        {
+          "question": "I got a new SIM and need to update my registered number",
+          "correct": "P09",
+          "top1": "P09",
+          "top1_policies": [
+            "P09"
+          ],
+          "top1_score": 2,
+          "top3": [
+            "P09",
+            "P10",
+            "P01"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": [
+            "number",
+            "registered"
+          ]
+        },
+        {
+          "question": "The app freezes whenever I open the cart",
+          "correct": "P10",
+          "top1": "P10",
+          "top1_policies": [
+            "P10"
+          ],
+          "top1_score": 1,
+          "top3": [
+            "P10"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": [
+            "app"
+          ]
+        },
+        {
+          "question": "Do Gold members pay delivery fee on small orders?",
+          "correct": "P11",
+          "top1": "P11",
+          "top1_policies": [
+            "P11"
+          ],
+          "top1_score": 4,
+          "top3": [
+            "P11",
+            "P06",
+            "P01"
+          ],
+          "hit1": true,
+          "hit3": true,
+          "correct_rank": 1,
+          "matched_words": [
+            "delivery",
+            "gold",
+            "members",
+            "orders"
+          ]
+        },
+        {
+          "question": "Nobody solved my issue for three days, who do I talk to?",
+          "correct": "P12",
+          "top1": "P02",
+          "top1_policies": [
+            "P02"
+          ],
+          "top1_score": 1,
+          "top3": [
+            "P02",
+            "P11"
+          ],
+          "hit1": false,
+          "hit3": false,
+          "correct_rank": null,
+          "matched_words": [
+            "days"
+          ],
+          "failure": {
+            "shared_with_top1": [
+              "days"
+            ],
+            "shared_with_correct": [],
+            "fixed_chunks_covering_correct": [
+              "F13",
+              "F14"
+            ],
+            "words_cut_inside_correct": []
+          }
+        }
+      ],
+      "hit1": 5,
+      "hit3": 6,
+      "questions": 12
+    }
+  },
+  "vocabulary_gaps": {
+    "P01": {
+      "question_wording": "food reached after an hour",
+      "policy_wording": "arrives 60 minutes or more after the promised ETA"
+    },
+    "P02": {
+      "question_wording": "money back in my bank account",
+      "policy_wording": "refunds go back to the original payment method"
+    },
+    "P03": {
+      "question_wording": "forgot to include",
+      "policy_wording": "missing or incorrect item"
+    },
+    "P04": {
+      "question_wording": "soggy",
+      "policy_wording": "cold, stale, spilled or unhygienic food"
+    },
+    "P05": {
+      "question_wording": "debited",
+      "policy_wording": "deducted"
+    },
+    "P06": {
+      "question_wording": "3000 rupee order",
+      "policy_wording": "orders up to 2000 INR"
+    },
+    "P07": {
+      "question_wording": "changed my mind",
+      "policy_wording": "cancelled free of charge within 60 seconds"
+    },
+    "P08": {
+      "question_wording": "coupons",
+      "policy_wording": "promo code"
+    },
+    "P09": {
+      "question_wording": "new SIM",
+      "policy_wording": "registered mobile number can be changed"
+    },
+    "P10": {
+      "question_wording": "freezes",
+      "policy_wording": "freezing"
+    },
+    "P11": {
+      "question_wording": "pay ... fee on small",
+      "policy_wording": "free delivery on orders above 199 INR"
+    },
+    "P12": {
+      "question_wording": "nobody solved my issue for three days",
+      "policy_wording": "unresolved for 48 hours is escalated"
+    }
+  },
+  "titles": {
+    "P01": "Late Delivery Compensation",
+    "P02": "Refund Timelines",
+    "P03": "Missing or Wrong Items",
+    "P04": "Food Quality Complaints",
+    "P05": "Failed Payments with Amount Deducted",
+    "P06": "Cash on Delivery Rules",
+    "P07": "Order Cancellation",
+    "P08": "Promo Codes and Discounts",
+    "P09": "Account and Mobile Number Changes",
+    "P10": "App Problems",
+    "P11": "Gold Membership Benefits",
+    "P12": "Escalation"
   }
 }

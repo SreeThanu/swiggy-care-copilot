@@ -94,3 +94,47 @@ The section-chunk store is `data/processed/policy_store_sections.jsonl` (12 entr
 | P02 | 0.7169 |
 | P12 | 0.4277 |
 | P01 | 0.4076 |
+
+## 4. Retrieval evaluation
+
+Twelve labelled in-scope questions. hit@1: the correct policy is the top result; hit@3: it is among the top three. A fixed-size chunk counts as correct when it overlaps the correct policy section's text. The keyword baseline (`keyword_retrieve`) scores each section chunk by how many of the question's distinct words it contains, after lowercasing and removing scikit-learn's English stop words; ties keep handbook order and a chunk with no matching word is not returned.
+
+| method | hit@1 | hit@1 % | hit@3 | hit@3 % |
+| --- | --- | --- | --- | --- |
+| semantic, section chunks | 10/12 | 83.3 | 11/12 | 91.7 |
+| semantic, fixed-size chunks | 10/12 | 83.3 | 11/12 | 91.7 |
+| keyword baseline, section chunks | 5/12 | 41.7 | 6/12 | 50 |
+
+Every question with the top-1 result of each method (cosine score for the semantic methods; matched words for the keyword baseline):
+
+| # | question | correct | top-1: semantic, section chunks | top-1: semantic, fixed-size chunks | top-1: keyword baseline, section chunks |
+| --- | --- | --- | --- | --- | --- |
+| 1 | My food reached after an hour, do I get anything for the wait? | P01 | P04 0.446 (miss) | F04 (P03, P04) 0.410 (miss) | P04 (2 words: food, hour) (miss) |
+| 2 | How long until the money is back in my bank account after cancelling? | P02 | P02 0.534 (hit) | F02 (P02) 0.482 (hit) | P05 (1 word: money) (miss) |
+| 3 | They forgot to include my raita | P03 | P03 0.308 (hit) | F03 (P02, P03) 0.274 (hit) | no chunk matched (miss) |
+| 4 | The biryani was stone cold and soggy when it arrived | P04 | P04 0.276 (hit) | F04 (P03, P04) 0.249 (hit) | P04 (1 word: cold) (hit) |
+| 5 | Amount debited from my UPI but the order did not go through | P05 | P05 0.519 (hit) | F05 (P04, P05) 0.471 (hit) | P02 (2 words: order, upi) (miss) |
+| 6 | Can I pay by cash for a 3000 rupee order? | P06 | P06 0.551 (hit) | F07 (P06, P07) 0.499 (hit) | P01 (1 word: order) (miss) |
+| 7 | I changed my mind right after placing the order, any charge? | P07 | P07 0.409 (hit) | F08 (P07) 0.478 (hit) | P07 (3 words: charge, order, placing) (hit) |
+| 8 | Can I use two coupons together? | P08 | P08 0.425 (hit) | F09 (P07, P08) 0.380 (hit) | no chunk matched (miss) |
+| 9 | I got a new SIM and need to update my registered number | P09 | P09 0.491 (hit) | F10 (P08, P09) 0.365 (hit) | P09 (2 words: number, registered) (hit) |
+| 10 | The app freezes whenever I open the cart | P10 | P10 0.531 (hit) | F12 (P10, P11) 0.411 (hit) | P10 (1 word: app) (hit) |
+| 11 | Do Gold members pay delivery fee on small orders? | P11 | P11 0.662 (hit) | F07 (P06, P07) 0.484 (miss) | P11 (4 words: delivery, gold, members, orders) (hit) |
+| 12 | Nobody solved my issue for three days, who do I talk to? | P12 | P03 0.332 (miss) | F14 (P12) 0.304 (hit) | P02 (1 word: days) (miss) |
+
+### Where the keyword baseline fails and semantic retrieval succeeds
+
+Semantic retrieval here is the section-chunk method. The vocabulary gap for each (question wording against policy wording; the code checks that the question-side words really are absent from the policy):
+
+- **Q2** (P02): question says "money back in my bank account", policy says "refunds go back to the original payment method"; the keyword baseline matched only "money" and ranked P05 first.
+- **Q3** (P03): question says "forgot to include", policy says "missing or incorrect item"; the keyword baseline matched no chunk at all.
+- **Q5** (P05): question says "debited", policy says "deducted"; the keyword baseline matched only "order", "upi" and ranked P02 first.
+- **Q6** (P06): question says "3000 rupee order", policy says "orders up to 2000 INR"; the keyword baseline matched only "order" and ranked P01 first.
+- **Q8** (P08): question says "coupons", policy says "promo code"; the keyword baseline matched no chunk at all.
+
+### Where semantic retrieval fails
+
+- **Q1 (semantic, section chunks)**: top-1 P04; the correct policy is ranked 2. Likely reason: the question shares "food", "hour" with P04 (Food Quality Complaints) but no content word with P01, which says "arrives 60 minutes or more after the promised ETA" where the question says "food reached after an hour"; the embedding follows the shared words.
+- **Q12 (semantic, section chunks)**: top-1 P03; the correct policy is not in the top 3. Likely reason: no question content word appears in either chunk, so the match rests on general meaning: "nobody solved my issue for three days" reads as a general complaint, which sits closer to P03 (Missing or Wrong Items) than to P12's "unresolved for 48 hours is escalated".
+- **Q1 (semantic, fixed-size chunks)**: top-1 F04; the correct policy is ranked 2. Likely reason: the question shares "food", "hour" with P03 (Missing or Wrong Items), P04 (Food Quality Complaints) but no content word with P01, which says "arrives 60 minutes or more after the promised ETA" where the question says "food reached after an hour"; the embedding follows the shared words.
+- **Q11 (semantic, fixed-size chunks)**: top-1 F07; the correct policy is not in the top 3. Likely reason: the question shares "delivery", "orders" with P06 (Cash on Delivery Rules), P07 (Order Cancellation) as well as "delivery", "gold", "members", "orders" with P11; and P11 is split across F12, F13 with "delivery" cut in two, so no single chunk holds the whole rule.
