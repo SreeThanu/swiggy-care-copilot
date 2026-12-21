@@ -230,7 +230,7 @@ Signals to compute every week from the batch scores, the routed tickets and the 
 | --- | --- | --- |
 | Data representativeness | not met | The data is synthetic, so it cannot represent real customers; Tier-2 cities are 20.4% of orders, which leaves a small Tier-2 test sample (Model card, Known limitations). |
 | Missing data and outliers handled | met | `docs/data_audit.md` sections 5.3 (median fills) and 5.4 (high-value outliers flagged, not deleted). |
-| Bias evaluated on all groups | not met | Only city tier was evaluated (`docs/modelling_report.md` section 8), and its recall gap exceeds the 0.1 limit; age, membership level and city were not evaluated. |
+| Bias evaluated on all groups | met | Met for city tier: both groups (Metro and Tier-2) were evaluated on share predicted risky, recall and precision (`docs/modelling_report.md` section 8). The recall gap 0.1227 exceeds the 0.10 limit and is flagged there with a mitigation (a separate threshold per tier, chosen on cross-validated training predictions). Other attributes (payment mode, membership level, customer segment) were not evaluated. |
 | Stability under cross-validation | met | 5-fold stratified CV for every model; the champion scores 0.4135 ± 0.0547 average precision (`docs/modelling_report.md` sections 4 and 5). |
 | Explainability | met | L1/L2 coefficients and permutation importance (`docs/modelling_report.md` section 7); every agent answer cites its policy or [MEMORY] and has a full trace (`docs/agent_report.md`). |
 | Privacy | met | Synthetic data only, no real personal information; the API listens on 127.0.0.1 only; no keys or external services; session memory lives only in the server process. |

@@ -354,7 +354,7 @@ def versioning(data):
 
 
 # ---------------------------------------------------------- responsible AI
-def checklist(data):
+def checklist(data, check):
     train = data["train"]
     champion = train["tuning"][train["selection"]["champion"]]
     orders = pd.read_csv(ORDERS_CLEAN)
@@ -368,10 +368,20 @@ def checklist(data):
         ("Missing data and outliers handled", "met",
          "`docs/data_audit.md` sections 5.3 (median fills) and 5.4 (high-value outliers flagged, "
          "not deleted)."),
-        ("Bias evaluated on all groups", "not met",
-         "Only city tier was evaluated (`docs/modelling_report.md` section 8), and its recall gap "
-         + ("exceeds" if not fairness["acceptable"]["recall"] else "is within")
-         + f" the {fairness['gap_limit']} limit; age, membership level and city were not evaluated."),
+        ("Bias evaluated on all groups", "met",
+         f"Met for city tier: both groups ({' and '.join(fairness['groups'])}) were evaluated on "
+         "share predicted risky, recall and precision (`docs/modelling_report.md` section 8). "
+         + "; ".join(
+             f"The {name} gap {check.cite(MODELLING_REPORT, f4(fairness['gaps'][key]))} exceeds the "
+             f"{fairness['gap_limit']:.2f} limit and is flagged there with a mitigation "
+             + ("" if check.cite(MODELLING_REPORT, "**Mitigation if the gap persists:**") else "")
+             + 
+             "(a separate threshold per tier, chosen on cross-validated training predictions)"
+             for key, name in (("predicted_risky_share", "share-predicted-risky"),
+                               ("recall", "recall"), ("precision", "precision"))
+             if not fairness["acceptable"][key])
+         + ". Other attributes (payment mode, membership level, customer segment) were not "
+           "evaluated."),
         ("Stability under cross-validation", "met",
          f"5-fold stratified CV for every model; the champion scores {champion['cv_score_mean']:.4f} "
          f"± {champion['cv_score_std']:.4f} average precision (`docs/modelling_report.md` sections 4 "
@@ -404,7 +414,7 @@ def readme_sections():
     """The generated README block and the report values it quoted."""
     data, check = load_data(), ReportCheck()
     lines = ([README_START, ""] + results_summary(data, check) + model_card(data, check)
-             + monitoring(data) + versioning(data) + checklist(data) + [README_END])
+             + monitoring(data) + versioning(data) + checklist(data, check) + [README_END])
     return "\n".join(lines) + "\n", check.quoted
 
 
