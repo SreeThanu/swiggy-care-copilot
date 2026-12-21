@@ -92,6 +92,29 @@ def chunking_section(rag):
     return lines
 
 
+# ---------------------------------------------------------------- embeddings
+def embeddings_section(rag):
+    shapes, check = rag["embeddings"], rag["cosine_check"]
+    return [
+        "## 2. Embeddings and cosine similarity",
+        "",
+        "Both chunk sets are embedded with `all-MiniLM-L6-v2` through `src/embeddings.py` (the "
+        "same CPU setup as Part C); the code asserts 384 columns: section chunks "
+        f"{shapes['section_shape']}, fixed-size chunks {shapes['fixed_shape']}.",
+        "",
+        "`cosine_sim(a, b)` in `src/rag.py` computes a . b / (|a| |b|) from `np.dot` and the "
+        "square roots of each vector's dot product with itself. It was checked against "
+        "`sklearn.metrics.pairwise.cosine_similarity` on every (section chunk, fixed chunk) "
+        f"pair: **{check['pairs']} pairs, largest absolute difference "
+        f"{check['max_abs_difference']:.2e}**"
+        + (", within the required 1e-6." if check["max_abs_difference"] < 1e-6 else
+           ", which is NOT within 1e-6.")
+        + " The tiny difference is floating-point rounding: `cosine_sim` works in float64 while "
+          "scikit-learn keeps the embeddings' float32.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def rag_report(rag):
     lines = ["# RAG report (Part D)", "",
@@ -99,6 +122,8 @@ def rag_report(rag):
              "`python -m src.rag`.", ""]
     if "section_chunks" in rag:
         lines += chunking_section(rag)
+    if "cosine_check" in rag:
+        lines += embeddings_section(rag)
     return "\n".join(lines).rstrip() + "\n"
 
 

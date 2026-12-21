@@ -280,5 +280,19 @@
       "opening_sentence_in_previous_chunk": "Once the order is pic",
       "closing_sentence_in_next_chunk": "mbinable with wallet cashback offers."
     }
-  ]
+  ],
+  "embeddings": {
+    "section_shape": [
+      12,
+      384
+    ],
+    "fixed_shape": [
+      15,
+      384
+    ]
+  },
+  "cosine_check": {
+    "pairs": 180,
+    "max_abs_difference": 9.778048115638427e-08
+  }
 }

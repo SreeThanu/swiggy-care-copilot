@@ -76,3 +76,9 @@ Newlines are shown as ⏎.
 - It **ends mid-word** with "co", the start of "combinable"; the rest of that sentence, "mbinable with wallet cashback offers.", is in the next chunk, so the chunk's last sentence is unfinished.
 - It also spans two policies (the end of P07 and the start of P08), so its one vector mixes two unrelated topics.
 - **What that does to meaning:** read alone, the chunk's first sentence says "ked up it cannot be cancelled." without its opening "Once the order is pic", and its last sentence "Discounts are not co" never reaches "mbinable with wallet cashback offers.". A rule quoted from it is missing its subject, condition or outcome, and the missing half is not in the context to correct it.
+
+## 2. Embeddings and cosine similarity
+
+Both chunk sets are embedded with `all-MiniLM-L6-v2` through `src/embeddings.py` (the same CPU setup as Part C); the code asserts 384 columns: section chunks [12, 384], fixed-size chunks [15, 384].
+
+`cosine_sim(a, b)` in `src/rag.py` computes a . b / (|a| |b|) from `np.dot` and the square roots of each vector's dot product with itself. It was checked against `sklearn.metrics.pairwise.cosine_similarity` on every (section chunk, fixed chunk) pair: **180 pairs, largest absolute difference 9.78e-08**, within the required 1e-6. The tiny difference is floating-point rounding: `cosine_sim` works in float64 while scikit-learn keeps the embeddings' float32.

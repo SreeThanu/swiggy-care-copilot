@@ -7,9 +7,14 @@ the evaluation numbers to models/rag_results.json, which
 python -m src.part_d_reports turns into docs/rag_report.md.
 """
 import json
+import math
 import re
 
-from src.config import POLICIES_RAW, RAG_RESULTS
+import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+
+from src.config import EMBEDDING_DIM, POLICIES_RAW, RAG_RESULTS
+from src.embeddings import embed_texts
 
 FIXED_CHUNK_SIZE = 200
 SECTION_HEADING = re.compile(r"^## (P\d{2}) - (.+)$", flags=re.MULTILINE)
@@ -120,6 +125,26 @@ def broken_chunk_examples(handbook, fixed, count=3):
     return examples
 
 
+# ------------------------------------------------------ embeddings, cosine
+def cosine_sim(a, b):
+    """Cosine similarity from the dot product and the vector magnitudes:
+    a . b / (|a| |b|). With a 2-D `b`, returns one score per row of b."""
+    a = np.asarray(a, dtype=np.float64)
+    b = np.asarray(b, dtype=np.float64)
+    if b.ndim == 1:
+        return float(np.dot(a, b) / (math.sqrt(np.dot(a, a)) * math.sqrt(np.dot(b, b))))
+    return (b @ a) / (np.sqrt(np.einsum("ij,ij->i", b, b)) * math.sqrt(np.dot(a, a)))
+
+
+def verify_cosine_sim(left_vectors, right_vectors):
+    """Compare cosine_sim with sklearn's cosine_similarity on every pair of
+    one left and one right vector; returns the pair count and largest
+    absolute difference."""
+    differences = [abs(cosine_sim(a, b) - float(cosine_similarity(a[None, :], b[None, :])[0, 0]))
+                   for a in left_vectors for b in right_vectors]
+    return {"pairs": len(differences), "max_abs_difference": float(max(differences))}
+
+
 def main():
     handbook = read_policies()
     sections = section_chunks(handbook)
@@ -135,6 +160,17 @@ def main():
     }
     for example in results["broken_examples"]:
         print(example["chunk_id"], example["edges"]["start_word"], example["edges"]["end_word"])
+
+    # Task 2: embeddings and cosine similarity
+    section_vectors = embed_texts([c["text"] for c in sections])
+    fixed_vectors = embed_texts([c["text"] for c in fixed])
+    assert section_vectors.shape[1] == EMBEDDING_DIM and fixed_vectors.shape[1] == EMBEDDING_DIM, \
+        "embedding matrices must have 384 columns"
+    results["embeddings"] = {"section_shape": list(section_vectors.shape),
+                             "fixed_shape": list(fixed_vectors.shape)}
+    results["cosine_check"] = verify_cosine_sim(section_vectors, fixed_vectors)
+    assert results["cosine_check"]["pairs"] >= 20 and results["cosine_check"]["max_abs_difference"] < 1e-6
+    print("embeddings", results["embeddings"], "cosine check", results["cosine_check"])
     RAG_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 
