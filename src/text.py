@@ -283,7 +283,10 @@ def strongest_words(tfidf_classifier, text, category, k=3):
     weights = model.coef_[list(model.classes_).index(category)]
     scored = {token: float(weights[vectoriser.vocabulary_[token]])
               for token in set(preprocess(text)) if token in vectoriser.vocabulary_}
-    return [token for token, weight in sorted(scored.items(), key=lambda p: -p[1])[:k] if weight > 0]
+    # Words from one template sentence always occur together and so get equal
+    # weights; ties are broken alphabetically so every run names the same words.
+    ranked = sorted(scored.items(), key=lambda pair: (-pair[1], pair[0]))
+    return [token for token, weight in ranked[:k] if weight > 0]
 
 
 def likely_cause(tfidf_classifier, text, true_category, predicted_category):

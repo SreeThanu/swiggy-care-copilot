@@ -757,7 +757,7 @@
           "embedding_mlp",
           "tfidf"
         ],
-        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words blank, doe, field) and outweighed the main late_delivery complaint"
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words blank, code, doe) and outweighed the main late_delivery complaint"
       },
       {
         "ticket_id": "T0514",
@@ -769,7 +769,7 @@
           "embedding_mlp",
           "tfidf"
         ],
-        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words app, crash, open) and outweighed the main refund_status complaint"
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words app, cart, crash) and outweighed the main refund_status complaint"
       },
       {
         "ticket_id": "T0596",
@@ -781,7 +781,7 @@
           "embedding_mlp",
           "tfidf"
         ],
-        "cause": "second, distracting complaint: the \"also\" clause on its own is classified wrong_or_missing_item (words item, wrong, forgot) and outweighed the main refund_status complaint"
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified wrong_or_missing_item (words item, wrong, extra) and outweighed the main refund_status complaint"
       },
       {
         "ticket_id": "T0646",
@@ -803,7 +803,7 @@
         "wrong_by": [
           "tfidf"
         ],
-        "cause": "second, distracting complaint: the \"also\" clause on its own is classified late_delivery (words take, partner, tracker) and outweighed the main wrong_or_missing_item complaint"
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified late_delivery (words forev, partner, take) and outweighed the main wrong_or_missing_item complaint"
       },
       {
         "ticket_id": "T0547",
@@ -836,7 +836,7 @@
         "wrong_by": [
           "tfidf"
         ],
-        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words app, crash, open) and outweighed the main food_quality complaint"
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words app, cart, crash) and outweighed the main food_quality complaint"
       },
       {
         "ticket_id": "T0756",
@@ -858,7 +858,7 @@
         "wrong_by": [
           "tfidf"
         ],
-        "cause": "second, distracting complaint: the \"also\" clause on its own is classified late_delivery (words take, partner, tracker) and outweighed the main app_or_account complaint"
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified late_delivery (words forev, partner, take) and outweighed the main app_or_account complaint"
       }
     ],
     "classify_ticket_example": {

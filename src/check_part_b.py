@@ -7,6 +7,7 @@ Prints PASS or FAIL for each check and exits with status 1 if any fail.
 import ast
 import inspect
 import re
+import sys
 import tempfile
 from pathlib import Path
 
@@ -205,10 +206,10 @@ def check_requirements_pinned(s):
             name, _, version = line.partition("==")
             assert version, f"not pinned: {line}"
             pinned[name.lower()] = version
-    import_names = {"sklearn": "scikit-learn"}
-    standard = {"json", "re", "ast", "inspect", "tempfile", "pathlib", "functools", "datetime",
-                "os", "platform", "src"}
-    for path in (PROJECT_ROOT / "src").glob("*.py"):
+    # Import name -> pip package name where they differ.
+    import_names = {"sklearn": "scikit-learn", "sentence_transformers": "sentence-transformers"}
+    standard = set(sys.stdlib_module_names) | {"src"}
+    for path in sorted((PROJECT_ROOT / "src").glob("*.py")) + [PROJECT_ROOT / "app.py"]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = ([alias.name for alias in node.names] if isinstance(node, ast.Import) else
                      [node.module] if isinstance(node, ast.ImportFrom) and node.module else [])

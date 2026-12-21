@@ -42,9 +42,14 @@ python -m src.segments          # data/processed/customer_segments.csv, data/pro
 python -m src.train             # models/model_v1.pkl, models/model_v2.pkl, models/train_results.json (about 1 minute)
 python -m src.part_b_reports    # docs/modelling_report.md, models/model_registry.md
 python -m src.check_part_b      # Part B acceptance checks: prints PASS/FAIL for each, writes nothing
+python -m src.text              # models/ticket_tfidf_v1.pkl, models/ticket_mlp_v1.pt, models/text_results.json
+python -m src.part_c_reports    # docs/text_report.md
+python -m src.check_part_c      # Part C acceptance checks: prints PASS/FAIL for each, writes nothing
 ```
 
-Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Parts C to F are added here as each Part is built.
+Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Parts D to F are added here as each Part is built.
+
+`python -m src.text` downloads two free resources automatically the first time it runs (internet needed once, no account or key): the `all-MiniLM-L6-v2` sentence-embedding model from the public Hugging Face hub, and NLTK's WordNet data, which the report uses to compare stemming with lemmatization. Both are cached locally afterwards. PyTorch runs on the CPU with fixed seeds, so reruns give identical weights.
 
 ## Repository layout
 
@@ -68,7 +73,11 @@ Modules are run with `python -m` so that imports such as `from src.data import c
 │   ├── train.py                  # Part B: split, models, tuning, threshold, fairness, versions
 │   ├── part_b_reports.py         # Part B: writes modelling_report.md and model_registry.md
 │   ├── predict.py                # Parts B and F: load_model, predict_one, predict_batch
-│   ├── text.py                   # Part C
+│   ├── check_part_b.py           # Part B acceptance checks
+│   ├── embeddings.py             # Parts C to E: all-MiniLM-L6-v2 sentence embeddings (CPU)
+│   ├── text.py                   # Part C: cleaning, TF-IDF, classifiers, classify_ticket
+│   ├── part_c_reports.py         # Part C: writes text_report.md
+│   ├── check_part_c.py           # Part C acceptance checks
 │   ├── rag.py                    # Part D
 │   ├── llm.py                    # Part D: mock LLM and prompt builder
 │   ├── tools.py                  # Part E
