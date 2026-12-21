@@ -11,6 +11,7 @@ import json
 import pandas as pd
 
 from src.config import MODEL_REGISTRY, MODELLING_REPORT, SEGMENT_RESULTS, TRAIN_RESULTS
+from src.predict import RISK_THRESHOLD
 from src.reporting import markdown_table
 
 
@@ -280,6 +281,47 @@ def tuning_section(train):
     ]
 
 
+# ----------------------------------------------------------------- threshold
+def threshold_section(train):
+    threshold = train["threshold"]
+    fp_cost, fn_cost = threshold["false_positive_cost_inr"], threshold["false_negative_cost_inr"]
+    table = pd.DataFrame(threshold["rows"]).set_index("threshold")[
+        ["tp", "fp", "fn", "tn", "precision", "recall", "f1", "cost_inr"]]
+    table.columns = ["TP", "FP", "FN", "TN", "precision", "recall", "F1", "total cost (INR)"]
+    table.index = [f"{t:.1f}" for t in table.index]
+    cheapest = threshold["cheapest"]
+    cheapest_row = table.loc[f"{cheapest:.1f}"]
+    break_even = fp_cost / (fp_cost + fn_cost)
+    table_thresholds = [row["threshold"] for row in threshold["rows"]]
+    return [
+        "## 6. Decision threshold with a cost",
+        "",
+        f"Champion: {train['selection']['champion']}. Each false positive costs INR {fp_cost} "
+        f"(a proactive check on an order that would not have been refunded) and each false "
+        f"negative costs INR {fn_cost} (a refund that was not prevented): "
+        f"cost = {fp_cost} x FP + {fn_cost} x FN, on the {train['split']['test']['total']} "
+        "test orders.",
+        "",
+        markdown_table(table, index_label="threshold", decimals=4),
+        "",
+        f"**Cheapest threshold: {cheapest}** (total cost INR {int(cheapest_row['total cost (INR)']):,}). "
+        f"`src/predict.py` has `RISK_THRESHOLD = {RISK_THRESHOLD}`"
+        + (", which matches." if RISK_THRESHOLD == cheapest else
+           ", which DOES NOT match and must be updated."),
+        "",
+        f"Because a missed refund costs {fn_cost / fp_cost:.0f} times as much as an "
+        f"unnecessary check, flagging pays off for any order whose refund probability is above "
+        f"{fp_cost} / ({fp_cost} + {fn_cost}) = {break_even:.3f}"
+        + (", below every candidate, so the lowest candidate threshold is the cheapest."
+           if break_even < min(table_thresholds) and cheapest == min(table_thresholds) else "."),
+        "",
+        "**Limitation:** this threshold was chosen on the test set, as the brief specifies, so "
+        "the test cost at that threshold is an optimistic estimate of the cost on new orders; "
+        "a cleaner choice would use cross-validated predictions on the training part.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def modelling_report(seg, train):
     lines = ["# Modelling report (Part B)", "",
@@ -295,6 +337,8 @@ def modelling_report(seg, train):
         lines += ensembles_section(train)
     if "tuning" in train:
         lines += tuning_section(train)
+    if "threshold" in train:
+        lines += threshold_section(train)
     return "\n".join(lines).rstrip() + "\n"
 
 

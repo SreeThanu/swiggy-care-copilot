@@ -52,6 +52,11 @@ XGBOOST_SEARCH_SPACE = {
 }
 XGBOOST_N_ITER = 30
 
+# Decision threshold with a cost (INR).
+CANDIDATE_THRESHOLDS = [0.2, 0.3, 0.4, 0.5]
+FALSE_POSITIVE_COST_INR = 15    # a proactive check on an order that would not have been refunded
+FALSE_NEGATIVE_COST_INR = 120   # a refund that was not prevented
+
 # Identifiers, the target and the text label distance_band (its ordinal code
 # distance_band_code is kept) never enter the model. segment is replaced by
 # its one-hot columns.
@@ -214,6 +219,23 @@ def choose_by_cv(cv_scores):
     return max(cv_scores, key=cv_scores.get)
 
 
+# ----------------------------------------------------------------- threshold
+def threshold_costs(y_true, probabilities, thresholds=CANDIDATE_THRESHOLDS):
+    """Confusion counts, precision, recall, F1 and total INR cost per threshold."""
+    rows = []
+    for threshold in thresholds:
+        metrics = metrics_at_threshold(y_true, probabilities, threshold)
+        metrics["cost_inr"] = int(FALSE_POSITIVE_COST_INR * metrics["fp"]
+                                  + FALSE_NEGATIVE_COST_INR * metrics["fn"])
+        rows.append(metrics)
+    return rows
+
+
+def cheapest_threshold(rows):
+    """Threshold with the lowest total cost (the lower threshold wins a tie)."""
+    return min(rows, key=lambda row: (row["cost_inr"], row["threshold"]))["threshold"]
+
+
 def main():
     order_model = pd.read_csv(ORDERS_MODEL)
     segmenter = joblib.load(SEGMENTER)
@@ -289,6 +311,20 @@ def main():
     }
     champion = fitted[results["selection"]["champion"]]
     print("selection", results["selection"])
+
+    # Task 6: decision threshold with a cost, chosen on the test set (the
+    # brief's stated exception; the limitation is written in the report).
+    champion_test_probabilities = refund_probabilities(champion, x_test)
+    cost_rows = threshold_costs(y_test, champion_test_probabilities)
+    results["threshold"] = {
+        "false_positive_cost_inr": FALSE_POSITIVE_COST_INR,
+        "false_negative_cost_inr": FALSE_NEGATIVE_COST_INR,
+        "rows": cost_rows,
+        "cheapest": cheapest_threshold(cost_rows),
+    }
+    for row in cost_rows:
+        print(f"threshold {row['threshold']}: FP {row['fp']} FN {row['fn']} cost INR {row['cost_inr']}")
+    print("cheapest threshold", results["threshold"]["cheapest"])
 
     TRAIN_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 

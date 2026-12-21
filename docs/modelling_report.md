@@ -131,3 +131,20 @@ All five candidates ranked by CV average precision on the same training folds:
 | XGBoost | 0.3285 |
 
 **The champion is the tuned XGBoost, picked by its cross-validated score, not by test score.** Its lead over the logistic regression is 0.0023, smaller than its own fold standard deviation (0.0547), so the two are close; the rule fixed in advance (highest CV score wins) still decides. The best untuned baseline by the same rule is the logistic regression.
+
+## 6. Decision threshold with a cost
+
+Champion: tuned XGBoost. Each false positive costs INR 15 (a proactive check on an order that would not have been refunded) and each false negative costs INR 120 (a refund that was not prevented): cost = 15 x FP + 120 x FN, on the 800 test orders.
+
+| threshold | TP | FP | FN | TN | precision | recall | F1 | total cost (INR) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.2 | 39 | 65 | 46 | 650 | 0.3750 | 0.4588 | 0.4127 | 6,495 |
+| 0.3 | 27 | 21 | 58 | 694 | 0.5625 | 0.3176 | 0.4060 | 7,275 |
+| 0.4 | 22 | 7 | 63 | 708 | 0.7586 | 0.2588 | 0.3860 | 7,665 |
+| 0.5 | 18 | 1 | 67 | 714 | 0.9474 | 0.2118 | 0.3462 | 8,055 |
+
+**Cheapest threshold: 0.2** (total cost INR 6,495). `src/predict.py` has `RISK_THRESHOLD = 0.2`, which matches.
+
+Because a missed refund costs 8 times as much as an unnecessary check, flagging pays off for any order whose refund probability is above 15 / (15 + 120) = 0.111, below every candidate, so the lowest candidate threshold is the cheapest.
+
+**Limitation:** this threshold was chosen on the test set, as the brief specifies, so the test cost at that threshold is an optimistic estimate of the cost on new orders; a cleaner choice would use cross-validated predictions on the training part.
