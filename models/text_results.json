@@ -734,5 +734,137 @@
         ]
       ]
     }
+  },
+  "routing": {
+    "macro_f1": {
+      "tfidf": 0.9500499548438923,
+      "embedding_mlp": 0.9777671216915094
+    },
+    "chosen": "embedding_mlp",
+    "other": "tfidf",
+    "error_counts": {
+      "tfidf": 9,
+      "embedding_mlp": 4
+    },
+    "errors": [
+      {
+        "ticket_id": "T0091",
+        "ticket_text": "the delivery partner is taking forever and the tracker is stuck, also the promo code field does not load and the screen goes blank",
+        "true": "late_delivery",
+        "tfidf_prediction": "app_or_account",
+        "embedding_mlp_prediction": "app_or_account",
+        "wrong_by": [
+          "embedding_mlp",
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words blank, doe, field) and outweighed the main late_delivery complaint"
+      },
+      {
+        "ticket_id": "T0514",
+        "ticket_text": "cancelled my order last week and the money has not returned, also the app crashes every time I open the cart, thanks order #ORD000755 @support #worstservice",
+        "true": "refund_status",
+        "tfidf_prediction": "app_or_account",
+        "embedding_mlp_prediction": "app_or_account",
+        "wrong_by": [
+          "embedding_mlp",
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words app, crash, open) and outweighed the main refund_status complaint"
+      },
+      {
+        "ticket_id": "T0596",
+        "ticket_text": "Cancelled my order last week and the money has not returned, also they packed the wrong item and forgot the extra side, this is urgent!!!",
+        "true": "refund_status",
+        "tfidf_prediction": "wrong_or_missing_item",
+        "embedding_mlp_prediction": "wrong_or_missing_item",
+        "wrong_by": [
+          "embedding_mlp",
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified wrong_or_missing_item (words item, wrong, forgot) and outweighed the main refund_status complaint"
+      },
+      {
+        "ticket_id": "T0646",
+        "ticket_text": "The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!!",
+        "true": "food_quality",
+        "tfidf_prediction": "food_quality",
+        "embedding_mlp_prediction": "refund_status",
+        "wrong_by": [
+          "embedding_mlp"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified refund_status (words refund, come, promis) and outweighed the main food_quality complaint"
+      },
+      {
+        "ticket_id": "T0177",
+        "ticket_text": "MY COLD COFFEE WAS NOT IN THE PACKAGE AT ALL, ALSO THE DELIVERY PARTNER IS TAKING FOREVER AND THE TRACKER IS STUCK order #ORD000288 @support #worstservice",
+        "true": "wrong_or_missing_item",
+        "tfidf_prediction": "late_delivery",
+        "embedding_mlp_prediction": "wrong_or_missing_item",
+        "wrong_by": [
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified late_delivery (words take, partner, tracker) and outweighed the main wrong_or_missing_item complaint"
+      },
+      {
+        "ticket_id": "T0547",
+        "ticket_text": "refund shows processed but I have not received it in my bank, also transaction declined error but balance reduced, thanks",
+        "true": "refund_status",
+        "tfidf_prediction": "payment_failure",
+        "embedding_mlp_prediction": "refund_status",
+        "wrong_by": [
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified payment_failure (words transact, balanc, declin) and outweighed the main refund_status complaint"
+      },
+      {
+        "ticket_id": "T0685",
+        "ticket_text": "the masala dosa was spilled everywhere and the packing was leaking, also the item I paid for is missing in the delivery order #ORD001101",
+        "true": "food_quality",
+        "tfidf_prediction": "wrong_or_missing_item",
+        "embedding_mlp_prediction": "food_quality",
+        "wrong_by": [
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified wrong_or_missing_item (words item, miss, paid) and outweighed the main food_quality complaint"
+      },
+      {
+        "ticket_id": "T0744",
+        "ticket_text": "FOUND A HAIR IN MY BUTTER NAAN, THIS IS UNHYGIENIC, ALSO THE APP CRASHES EVERY TIME I OPEN THE CART",
+        "true": "food_quality",
+        "tfidf_prediction": "app_or_account",
+        "embedding_mlp_prediction": "food_quality",
+        "wrong_by": [
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified app_or_account (words app, crash, open) and outweighed the main food_quality complaint"
+      },
+      {
+        "ticket_id": "T0756",
+        "ticket_text": "unable to update my delivery address in the application, also the wallet payment did not go through yet money is gone order #ORD001761",
+        "true": "app_or_account",
+        "tfidf_prediction": "payment_failure",
+        "embedding_mlp_prediction": "app_or_account",
+        "wrong_by": [
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified payment_failure (words payment, did, gone) and outweighed the main app_or_account complaint"
+      },
+      {
+        "ticket_id": "T0836",
+        "ticket_text": "kyc verification is stuck and I cannot continue, also the delivery partner is taking forever and the tracker is stuck",
+        "true": "app_or_account",
+        "tfidf_prediction": "late_delivery",
+        "embedding_mlp_prediction": "app_or_account",
+        "wrong_by": [
+          "tfidf"
+        ],
+        "cause": "second, distracting complaint: the \"also\" clause on its own is classified late_delivery (words take, partner, tracker) and outweighed the main app_or_account complaint"
+      }
+    ],
+    "classify_ticket_example": {
+      "text": "my order has not arrived and it is late",
+      "category": "late_delivery",
+      "confidence": 0.9836761355400085
+    }
   }
 }

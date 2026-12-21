@@ -196,3 +196,43 @@ Confusion matrix (rows are the true category, columns the predicted one; each ro
 | true: wrong_or_missing_item | 0 | 0 | 0 | 0 | 0 | 30 | 30 |
 
 **Overfitting.** The training loss falls from 1.7929 to 0.0750, rising slightly in only 1 of the 20 intervals between recorded points (dropout makes each step's loss a little noisy), so training converged steadily; training macro-F1 (0.9903) is only 0.0125 above test macro-F1 (0.9778). A gap that small means the network has not memorised the training tickets: what it learned carries over to unseen tickets almost unchanged.
+
+## 6. Comparison, error analysis and routing choice
+
+| test set (180 tickets) | TF-IDF + logistic regression | MiniLM embeddings + PyTorch network |
+| --- | --- | --- |
+| F1 app_or_account | 0.9180 | 0.9677 |
+| F1 food_quality | 0.9655 | 0.9831 |
+| F1 late_delivery | 0.9508 | 0.9831 |
+| F1 payment_failure | 0.9677 | 1 |
+| F1 refund_status | 0.9474 | 0.9492 |
+| F1 wrong_or_missing_item | 0.9508 | 0.9836 |
+| macro-F1 | 0.9500 | 0.9778 |
+| wrong test tickets | 9 | 4 |
+
+### Wrong predictions
+
+Every distinct test ticket that either classifier got wrong (10 tickets), the better classifier's (MiniLM embeddings + PyTorch network, 4 errors) first, then the other's (TF-IDF + logistic regression, 9 errors). Causes are found by rule in `likely_cause` (`src/text.py`): a ticket with an "also" clause has its clause classified on its own, and the words named are the clause words with the largest TF-IDF logistic-regression weights for the wrongly predicted category.
+
+| ticket | ticket text | true | TF-IDF predicted | network predicted | wrong by | likely cause |
+| --- | --- | --- | --- | --- | --- | --- |
+| T0091 | the delivery partner is taking forever and the tracker is stuck, also the promo code field does not load and the screen goes blank | late_delivery | app_or_account | app_or_account | network, TF-IDF | second, distracting complaint: the "also" clause on its own is classified app_or_account (words blank, doe, field) and outweighed the main late_delivery complaint |
+| T0514 | cancelled my order last week and the money has not returned, also the app crashes every time I open the cart, thanks order #ORD000755 @support #worstservice | refund_status | app_or_account | app_or_account | network, TF-IDF | second, distracting complaint: the "also" clause on its own is classified app_or_account (words app, crash, open) and outweighed the main refund_status complaint |
+| T0596 | Cancelled my order last week and the money has not returned, also they packed the wrong item and forgot the extra side, this is urgent!!! | refund_status | wrong_or_missing_item | wrong_or_missing_item | network, TF-IDF | second, distracting complaint: the "also" clause on its own is classified wrong_or_missing_item (words item, wrong, forgot) and outweighed the main refund_status complaint |
+| T0646 | The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!! | food_quality | food_quality | refund_status | network | second, distracting complaint: the "also" clause on its own is classified refund_status (words refund, come, promis) and outweighed the main food_quality complaint |
+| T0177 | MY COLD COFFEE WAS NOT IN THE PACKAGE AT ALL, ALSO THE DELIVERY PARTNER IS TAKING FOREVER AND THE TRACKER IS STUCK order #ORD000288 @support #worstservice | wrong_or_missing_item | late_delivery | wrong_or_missing_item | TF-IDF | second, distracting complaint: the "also" clause on its own is classified late_delivery (words take, partner, tracker) and outweighed the main wrong_or_missing_item complaint |
+| T0547 | refund shows processed but I have not received it in my bank, also transaction declined error but balance reduced, thanks | refund_status | payment_failure | refund_status | TF-IDF | second, distracting complaint: the "also" clause on its own is classified payment_failure (words transact, balanc, declin) and outweighed the main refund_status complaint |
+| T0685 | the masala dosa was spilled everywhere and the packing was leaking, also the item I paid for is missing in the delivery order #ORD001101 | food_quality | wrong_or_missing_item | food_quality | TF-IDF | second, distracting complaint: the "also" clause on its own is classified wrong_or_missing_item (words item, miss, paid) and outweighed the main food_quality complaint |
+| T0744 | FOUND A HAIR IN MY BUTTER NAAN, THIS IS UNHYGIENIC, ALSO THE APP CRASHES EVERY TIME I OPEN THE CART | food_quality | app_or_account | food_quality | TF-IDF | second, distracting complaint: the "also" clause on its own is classified app_or_account (words app, crash, open) and outweighed the main food_quality complaint |
+| T0756 | unable to update my delivery address in the application, also the wallet payment did not go through yet money is gone order #ORD001761 | app_or_account | payment_failure | app_or_account | TF-IDF | second, distracting complaint: the "also" clause on its own is classified payment_failure (words payment, did, gone) and outweighed the main app_or_account complaint |
+| T0836 | kyc verification is stuck and I cannot continue, also the delivery partner is taking forever and the tracker is stuck | app_or_account | late_delivery | app_or_account | TF-IDF | second, distracting complaint: the "also" clause on its own is classified late_delivery (words take, partner, tracker) and outweighed the main app_or_account complaint |
+
+10 of the 10 errors are tickets whose second, distracting complaint was classified instead of the main one. The generator adds such a clause to about a quarter of tickets and the label is always the first complaint, but neither classifier is told which complaint comes first and matters, so when the second complaint has the more distinctive words it can win.
+
+### Routing classifier: MiniLM embeddings + PyTorch network
+
+**Chosen for routing in Parts E and F: MiniLM embeddings + PyTorch network**, because it has the higher test macro-F1 (0.9778 against 0.9500) and makes fewer errors (4 against 9), including fewer on tickets with a distracting second complaint (4 against 9). A plausible reason is that the sentence embedding represents the ticket as a whole, word order included, rather than adding up word weights, so the opening complaint is less easily outvoted. The cost is a 384-dimension embedding model at prediction time (slower and larger than the TF-IDF pipeline), which is acceptable for routing one ticket at a time.
+
+**Limitation:** this choice was made on the test set, as the brief specifies, so the chosen classifier's test macro-F1 is a slightly optimistic estimate for new tickets.
+
+`classify_ticket(text)` in `src/text.py` returns `(category, confidence)` from the chosen classifier (`ROUTING_CLASSIFIER = "embedding_mlp"`). Check: `classify_ticket("my order has not arrived and it is late")` returns `("late_delivery", 0.9837)`.

@@ -11,6 +11,7 @@ import re
 from collections import Counter
 
 import random
+from functools import lru_cache
 
 import joblib
 import numpy as np
@@ -40,6 +41,12 @@ MLP_LEARNING_RATE = 0.001       # Adam
 MLP_EPOCHS = 200
 LOSS_EVERY = 10
 
+# The routing classifier used by classify_ticket (Parts E and F): the one with
+# the higher test macro-F1 in docs/text_report.md section 6, chosen on the
+# test set as the brief allows. src/check_part_c.py asserts this matches.
+ROUTING_CLASSIFIER = "embedding_mlp"
+CLASSIFY_TICKET_EXAMPLE = "my order has not arrived and it is late"
+
 # Regular expressions for clean_text. Order references go first, before the
 # hashtag and digit rules could break "order #ORD000123" into pieces.
 ORDER_REFERENCE = re.compile(r"\border\s*#\s*ord\d+|#?\bord\d{6}\b")
@@ -47,6 +54,9 @@ WEB_ADDRESS = re.compile(r"https?://\S+|www\.\S+")
 MENTION = re.compile(r"@\w+")
 HASHTAG = re.compile(r"#\w+")
 NON_LETTERS = re.compile(r"[^a-z\s]")      # punctuation and digits
+
+# A second complaint is joined on with ", also ..." (error analysis only).
+ALSO_CLAUSE = re.compile(r",\s*also\s+", flags=re.IGNORECASE)
 
 STOP_WORDS = ENGLISH_STOP_WORDS              # scikit-learn's built-in English list
 STEMMER = PorterStemmer()                    # pure Python, needs no download
@@ -264,6 +274,77 @@ def mlp_predict(network, vectors):
     return index.numpy(), confidence.numpy()
 
 
+# ----------------------------------------------------------- error analysis
+def strongest_words(tfidf_classifier, text, category, k=3):
+    """The preprocessed words of `text` that push the TF-IDF logistic
+    regression most towards `category` (largest positive coefficients)."""
+    vectoriser = tfidf_classifier.named_steps["tfidf"]
+    model = tfidf_classifier.named_steps["model"]
+    weights = model.coef_[list(model.classes_).index(category)]
+    scored = {token: float(weights[vectoriser.vocabulary_[token]])
+              for token in set(preprocess(text)) if token in vectoriser.vocabulary_}
+    return [token for token, weight in sorted(scored.items(), key=lambda p: -p[1])[:k] if weight > 0]
+
+
+def likely_cause(tfidf_classifier, text, true_category, predicted_category):
+    """A short, rule-based explanation of one wrong prediction.
+
+    A ticket with an ", also ..." clause carries a second complaint; that clause
+    is classified on its own, and if its category is the wrong prediction the
+    classifier followed the distracting complaint. The words that point to the
+    predicted category come from the TF-IDF model's coefficients."""
+    parts = ALSO_CLAUSE.split(text, maxsplit=1)
+    if len(parts) == 2:
+        also_clause = parts[1]
+        clause_category = tfidf_classifier.predict([also_clause])[0]
+        words = strongest_words(tfidf_classifier, also_clause, predicted_category)
+        if clause_category == predicted_category:
+            return (f"second, distracting complaint: the \"also\" clause on its own is "
+                    f"classified {clause_category} (words {', '.join(words) or 'n/a'}) and "
+                    f"outweighed the main {true_category} complaint")
+        return (f"two complaints in one ticket blur the signal: the main {true_category} "
+                f"complaint and an \"also\" {clause_category} clause; the prediction "
+                f"{predicted_category} sits between them (ambiguity)")
+    words = strongest_words(tfidf_classifier, text, predicted_category)
+    return (f"vocabulary overlap: {', '.join(words)} are also strong {predicted_category} words"
+            if words else "ambiguous wording with few category-specific words")
+
+
+# ------------------------------------------------------------------- routing
+@lru_cache(maxsize=1)
+def load_tfidf_classifier():
+    """The saved TF-IDF + logistic regression pipeline."""
+    return joblib.load(TICKET_TFIDF_MODEL)
+
+
+@lru_cache(maxsize=1)
+def load_mlp_classifier():
+    """The saved embedding network and its category order, in evaluation mode."""
+    checkpoint = torch.load(TICKET_MLP_MODEL, map_location="cpu")
+    network = TicketMLP(hidden_dim=checkpoint["hidden_dim"], classes=len(checkpoint["categories"]),
+                        dropout=checkpoint["dropout"])
+    network.load_state_dict(checkpoint["state_dict"])
+    network.eval()
+    return network, checkpoint["categories"]
+
+
+def classify_ticket(text, classifier=None):
+    """Route one ticket: returns (category, confidence) from the classifier
+    chosen in docs/text_report.md section 6 (ROUTING_CLASSIFIER), or from the
+    one named by `classifier` ("tfidf" or "embedding_mlp")."""
+    classifier = classifier or ROUTING_CLASSIFIER
+    if classifier == "tfidf":
+        pipeline = load_tfidf_classifier()
+        probabilities = pipeline.predict_proba([text])[0]
+        best = int(np.argmax(probabilities))
+        return str(pipeline.classes_[best]), float(probabilities[best])
+    if classifier == "embedding_mlp":
+        network, categories = load_mlp_classifier()
+        index, confidence = mlp_predict(network, embed_texts([light_clean(text)]))
+        return categories[int(index[0])], float(confidence[0])
+    raise ValueError(f"unknown classifier {classifier!r}")
+
+
 def read_ticket_texts(path=TICKETS_RAW):
     """The tickets file as a DataFrame (ticket_id, order_id, ticket_text, category)."""
     return pd.read_csv(path)
@@ -360,6 +441,41 @@ def main():
     mlp = results["mlp_classifier"]
     print("MLP losses", [(row["epoch"], round(row["training_loss"], 4)) for row in loss_log])
     print("MLP macro-F1 train", round(mlp["train"]["macro_f1"], 4), "test", round(mlp["test"]["macro_f1"], 4))
+
+    # Task 6: compare, analyse errors, choose the routing classifier
+    predictions = {"tfidf": list(tfidf_predictions), "embedding_mlp": [categories[i] for i in test_index]}
+    macro = {"tfidf": results["tfidf_classifier"]["test"]["macro_f1"],
+             "embedding_mlp": mlp["test"]["macro_f1"]}
+    # Higher test macro-F1 wins; a tie goes to the simpler, faster TF-IDF model.
+    better = "embedding_mlp" if macro["embedding_mlp"] > macro["tfidf"] else "tfidf"
+    other = "tfidf" if better == "embedding_mlp" else "embedding_mlp"
+    errors = []
+    for position, (_, ticket) in enumerate(test_tickets.iterrows()):
+        wrong_by = [name for name in (better, other) if predictions[name][position] != ticket["category"]]
+        if wrong_by:
+            first_wrong = wrong_by[0]
+            errors.append({
+                "ticket_id": ticket["ticket_id"], "ticket_text": ticket["ticket_text"],
+                "true": ticket["category"],
+                "tfidf_prediction": predictions["tfidf"][position],
+                "embedding_mlp_prediction": predictions["embedding_mlp"][position],
+                "wrong_by": wrong_by,
+                "cause": likely_cause(tfidf_classifier, ticket["ticket_text"], ticket["category"],
+                                      predictions[first_wrong][position]),
+            })
+    # The better classifier's errors first, then the other classifier's.
+    errors.sort(key=lambda e: (better not in e["wrong_by"], e["ticket_id"]))
+    example_category, example_confidence = classify_ticket(CLASSIFY_TICKET_EXAMPLE, better)
+    results["routing"] = {
+        "macro_f1": macro, "chosen": better, "other": other,
+        "error_counts": {name: sum(p != t for p, t in zip(predictions[name], test_tickets["category"]))
+                         for name in predictions},
+        "errors": errors,
+        "classify_ticket_example": {"text": CLASSIFY_TICKET_EXAMPLE, "category": example_category,
+                                    "confidence": example_confidence},
+    }
+    print("routing", better, macro, "errors", results["routing"]["error_counts"])
+    print("classify_ticket example", example_category, round(example_confidence, 4))
     TEXT_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 

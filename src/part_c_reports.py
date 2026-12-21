@@ -278,6 +278,87 @@ def mlp_section(text):
     ]
 
 
+# --------------------------------------------------------- compare and route
+CLASSIFIER_NAMES = {"tfidf": "TF-IDF + logistic regression",
+                    "embedding_mlp": "MiniLM embeddings + PyTorch network"}
+
+
+def comparison_section(text):
+    routing = text["routing"]
+    chosen, other = routing["chosen"], routing["other"]
+    summaries = {"tfidf": text["tfidf_classifier"]["test"], "embedding_mlp": text["mlp_classifier"]["test"]}
+    comparison = pd.DataFrame({
+        CLASSIFIER_NAMES[name]: {**{f"F1 {c}": summaries[name]["per_class"][c]["f1"]
+                                    for c in text["categories"]},
+                                 "macro-F1": summaries[name]["macro_f1"],
+                                 "wrong test tickets": routing["error_counts"][name]}
+        for name in ["tfidf", "embedding_mlp"]})
+    errors = pd.DataFrame(routing["errors"])
+    errors_table = pd.DataFrame({
+        "ticket text": errors["ticket_text"],
+        "true": errors["true"],
+        "TF-IDF predicted": errors["tfidf_prediction"],
+        "network predicted": errors["embedding_mlp_prediction"],
+        "wrong by": errors["wrong_by"].map(lambda names: ", ".join(
+            "network" if n == "embedding_mlp" else "TF-IDF" for n in names)),
+        "likely cause": errors["cause"],
+    })
+    errors_table.index = errors["ticket_id"]
+    is_distractor = errors["cause"].str.startswith("second, distracting complaint")
+    distractor_errors = int(is_distractor.sum())
+    distractor_by = {name: int((is_distractor & errors["wrong_by"].map(lambda w: name in w)).sum())
+                     for name in ["tfidf", "embedding_mlp"]}
+    example = routing["classify_ticket_example"]
+    chosen_errors, other_errors = routing["error_counts"][chosen], routing["error_counts"][other]
+    return [
+        "## 6. Comparison, error analysis and routing choice",
+        "",
+        markdown_table(comparison, index_label="test set (180 tickets)", decimals=4),
+        "",
+        "### Wrong predictions",
+        "",
+        f"Every distinct test ticket that either classifier got wrong ({len(errors_table)} "
+        f"tickets), the better classifier's ({CLASSIFIER_NAMES[chosen]}, {chosen_errors} "
+        f"errors) first, then the other's ({CLASSIFIER_NAMES[other]}, {other_errors} errors). "
+        "Causes are found by rule in `likely_cause` (`src/text.py`): a ticket with an \"also\" "
+        "clause has its clause classified on its own, and the words named are the clause words "
+        "with the largest TF-IDF logistic-regression weights for the wrongly predicted category.",
+        "",
+        markdown_table(errors_table, index_label="ticket"),
+        "",
+        f"{distractor_errors} of the {len(errors_table)} errors are tickets whose second, "
+        "distracting complaint was classified instead of the main one. The generator adds such "
+        "a clause to about a quarter of tickets and the label is always the first complaint, "
+        "but neither classifier is told which complaint comes first and matters, so when the "
+        "second complaint has the more distinctive words it can win.",
+        "",
+        f"### Routing classifier: {CLASSIFIER_NAMES[chosen]}",
+        "",
+        f"**Chosen for routing in Parts E and F: {CLASSIFIER_NAMES[chosen]}**, because it has the "
+        f"higher test macro-F1 ({routing['macro_f1'][chosen]:.4f} against "
+        f"{routing['macro_f1'][other]:.4f}) and makes fewer errors ({chosen_errors} against "
+        f"{other_errors})"
+        + (f", including fewer on tickets with a distracting second complaint "
+           f"({distractor_by[chosen]} against {distractor_by[other]}). A plausible reason is that "
+           "the sentence embedding represents the ticket as a whole, word order included, "
+           "rather than adding up word weights, so the opening complaint is less easily "
+           "outvoted."
+           if chosen == "embedding_mlp" and distractor_by[chosen] < distractor_by[other] else ".")
+        + (" The cost is a 384-dimension embedding model at prediction time (slower and larger "
+           "than the TF-IDF pipeline), which is acceptable for routing one ticket at a time."
+           if chosen == "embedding_mlp" else ""),
+        "",
+        "**Limitation:** this choice was made on the test set, as the brief specifies, so the "
+        "chosen classifier's test macro-F1 is a slightly optimistic estimate for new tickets.",
+        "",
+        "`classify_ticket(text)` in `src/text.py` returns `(category, confidence)` from the "
+        f"chosen classifier (`ROUTING_CLASSIFIER = \"{chosen}\"`). Check: "
+        f"`classify_ticket(\"{example['text']}\")` returns `(\"{example['category']}\", "
+        f"{example['confidence']:.4f})`.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def text_report(text):
     lines = ["# Text report (Part C)", "",
@@ -293,6 +374,8 @@ def text_report(text):
         lines += tfidf_classifier_section(text)
     if "mlp_classifier" in text:
         lines += mlp_section(text)
+    if "routing" in text:
+        lines += comparison_section(text)
     return "\n".join(lines).rstrip() + "\n"
 
 
