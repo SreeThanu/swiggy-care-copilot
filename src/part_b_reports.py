@@ -86,6 +86,59 @@ def split_section(train):
     ]
 
 
+# ----------------------------------------------------------------- baselines
+METRIC_LABELS = {"precision": "precision", "recall": "recall", "f1": "F1", "roc_auc": "ROC AUC"}
+
+
+def confusion_table(metrics):
+    """2 x 2 confusion matrix as a DataFrame (rows actual, columns predicted)."""
+    return pd.DataFrame(
+        {"predicted no refund (0)": [metrics["tn"], metrics["fn"]],
+         "predicted refund (1)": [metrics["fp"], metrics["tp"]]},
+        index=["actual no refund (0)", "actual refund (1)"],
+    )
+
+
+def metric_row(metrics):
+    return {label: metrics[key] for key, label in METRIC_LABELS.items()}
+
+
+def baseline_section(train):
+    base = train["baseline"]
+    logistic = base["logistic_regression"]
+    test = train["split"]["test"]
+    return [
+        "## 3. Baselines and the right metric",
+        "",
+        f"A model that always predicts \"no refund\" scores an accuracy of "
+        f"**{base['always_no_refund_accuracy']:.4f}** on the test set "
+        f"({test['no refund (0)']:,} of {test['total']:,} orders), while catching none of the "
+        f"{test['refund (1)']} refunds.",
+        "",
+        f"Accuracy is a poor measure here because {100 - test['refund rate %']:.1f}% of test "
+        "orders are never refunded, so a model that flags nothing already looks highly "
+        "accurate. What matters to care managers "
+        "is how many refund orders are found (recall) and how many flags are correct "
+        "(precision), which accuracy hides; ROC AUC and F1 measure those.",
+        "",
+        "### Logistic regression (standardised features, threshold 0.5)",
+        "",
+        "`Pipeline(StandardScaler, LogisticRegression)`: the scaler is fitted on the training "
+        "part only, because it is fitted inside the pipeline.",
+        "",
+        markdown_table(confusion_table(logistic), index_label="test set"),
+        "",
+        markdown_table(pd.DataFrame([metric_row(logistic)], index=["logistic regression"]),
+                       index_label="model", decimals=4),
+        "",
+        f"At the default 0.5 threshold the model finds only {logistic['tp']} of "
+        f"{test['refund (1)']} refunds (recall {logistic['recall']:.4f}), and its accuracy of "
+        f"{logistic['accuracy']:.4f} is barely above the always-no-refund baseline; the "
+        "decision threshold is revisited in section 6.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def modelling_report(seg, train):
     lines = ["# Modelling report (Part B)", "",
@@ -95,6 +148,8 @@ def modelling_report(seg, train):
         lines += segments_section(seg)
     if "split" in train:
         lines += split_section(train)
+    if "baseline" in train:
+        lines += baseline_section(train)
     return "\n".join(lines).rstrip() + "\n"
 
 

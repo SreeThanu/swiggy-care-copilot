@@ -39,3 +39,24 @@ Names come from the profile: each segment is named after the column on which it 
 | all | 3,573 | 427 | 4,000 | 10.675 |
 
 The model uses 37 input columns: every column of the feature table except `order_id`, `customer_id`, `refund_requested` and the text label `distance_band` (its ordinal `distance_band_code` is used instead), with `segment` one-hot encoded as `segment_0`, `segment_1`, `segment_2`.
+
+## 3. Baselines and the right metric
+
+A model that always predicts "no refund" scores an accuracy of **0.8938** on the test set (715 of 800 orders), while catching none of the 85 refunds.
+
+Accuracy is a poor measure here because 89.4% of test orders are never refunded, so a model that flags nothing already looks highly accurate. What matters to care managers is how many refund orders are found (recall) and how many flags are correct (precision), which accuracy hides; ROC AUC and F1 measure those.
+
+### Logistic regression (standardised features, threshold 0.5)
+
+`Pipeline(StandardScaler, LogisticRegression)`: the scaler is fitted on the training part only, because it is fitted inside the pipeline.
+
+| test set | predicted no refund (0) | predicted refund (1) |
+| --- | --- | --- |
+| actual no refund (0) | 713 | 2 |
+| actual refund (1) | 67 | 18 |
+
+| model | precision | recall | F1 | ROC AUC |
+| --- | --- | --- | --- | --- |
+| logistic regression | 0.9000 | 0.2118 | 0.3429 | 0.7892 |
+
+At the default 0.5 threshold the model finds only 18 of 85 refunds (recall 0.2118), and its accuracy of 0.9137 is barely above the always-no-refund baseline; the decision threshold is revisited in section 6.
