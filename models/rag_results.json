@@ -294,5 +294,34 @@
   "cosine_check": {
     "pairs": 180,
     "max_abs_difference": 9.778048115638427e-08
+  },
+  "store": {
+    "section_store": "data/processed/policy_store_sections.jsonl",
+    "fixed_store": "data/processed/policy_store_fixed.jsonl",
+    "entries": 12,
+    "fields": [
+      "chunk_id",
+      "policy_id",
+      "title",
+      "start",
+      "end",
+      "text",
+      "vector"
+    ],
+    "example_query": "How long does a UPI refund take?",
+    "example_results": [
+      {
+        "chunk_id": "P02",
+        "score": 0.7169194217546541
+      },
+      {
+        "chunk_id": "P12",
+        "score": 0.42774231843527216
+      },
+      {
+        "chunk_id": "P01",
+        "score": 0.40759610821763564
+      }
+    ]
   }
 }

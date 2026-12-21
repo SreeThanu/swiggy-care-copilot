@@ -9,14 +9,17 @@ python -m src.part_d_reports turns into docs/rag_report.md.
 import json
 import math
 import re
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
-from src.config import EMBEDDING_DIM, POLICIES_RAW, RAG_RESULTS
+from src.config import EMBEDDING_DIM, FIXED_STORE, POLICIES_RAW, RAG_RESULTS, SECTION_STORE
 from src.embeddings import embed_texts
 
 FIXED_CHUNK_SIZE = 200
+RETRIEVE_EXAMPLE_QUERY = "How long does a UPI refund take?"
 SECTION_HEADING = re.compile(r"^## (P\d{2}) - (.+)$", flags=re.MULTILINE)
 
 
@@ -145,6 +148,51 @@ def verify_cosine_sim(left_vectors, right_vectors):
     return {"pairs": len(differences), "max_abs_difference": float(max(differences))}
 
 
+# ---------------------------------------------------------- store, retrieve
+STORE_FIELDS = ("chunk_id", "policy_id", "title", "policy_ids", "start", "end", "text")
+
+
+def write_store(chunks, vectors, path):
+    """Persist chunks as JSON Lines, one entry per line with the chunk ID,
+    its original text, its metadata and its 384-number vector."""
+    with path.open("w", encoding="utf-8") as handle:
+        for chunk, vector in zip(chunks, vectors):
+            entry = {key: chunk[key] for key in STORE_FIELDS if key in chunk}
+            entry["vector"] = [float(value) for value in vector]
+            handle.write(json.dumps(entry) + "\n")
+
+
+@lru_cache(maxsize=None)
+def _load_store(path_text):
+    entries = [json.loads(line) for line in Path(path_text).read_text(encoding="utf-8").splitlines()
+               if line.strip()]
+    return entries, np.array([entry["vector"] for entry in entries], dtype=np.float64)
+
+
+def load_store(path=SECTION_STORE):
+    """The entries of a store file and their vectors as one matrix (cached)."""
+    return _load_store(str(path))
+
+
+def retrieve(query, k=3, store=SECTION_STORE):
+    """Embed the query with the same model, score every chunk in the store by
+    cosine similarity and return the top k as dicts (chunk_id, policy_id,
+    text, score), highest score first.
+
+    `store` is a store file path (the section store by default) or a list of
+    entries that each carry a "vector"."""
+    if isinstance(store, (str, Path)):
+        entries, matrix = load_store(store)
+    else:
+        entries = list(store)
+        matrix = np.array([entry["vector"] for entry in entries], dtype=np.float64)
+    scores = cosine_sim(embed_texts([query])[0], matrix)
+    order = np.argsort(-scores, kind="stable")[:k]
+    return [{"chunk_id": entries[i]["chunk_id"], "policy_id": entries[i].get("policy_id"),
+             "policy_ids": entries[i].get("policy_ids", [entries[i].get("policy_id")]),
+             "text": entries[i]["text"], "score": float(scores[i])} for i in order]
+
+
 def main():
     handbook = read_policies()
     sections = section_chunks(handbook)
@@ -171,6 +219,24 @@ def main():
     results["cosine_check"] = verify_cosine_sim(section_vectors, fixed_vectors)
     assert results["cosine_check"]["pairs"] >= 20 and results["cosine_check"]["max_abs_difference"] < 1e-6
     print("embeddings", results["embeddings"], "cosine check", results["cosine_check"])
+
+    # Task 3: persist the stores and retrieve from the section store file
+    write_store(sections, section_vectors, SECTION_STORE)
+    write_store(fixed, fixed_vectors, FIXED_STORE)
+    _load_store.cache_clear()
+    stored_entries, stored_matrix = load_store(SECTION_STORE)
+    assert [e["chunk_id"] for e in stored_entries] == [c["chunk_id"] for c in sections]
+    assert np.array_equal(stored_matrix, section_vectors.astype(np.float64)), "vectors changed on disk"
+    example = retrieve(RETRIEVE_EXAMPLE_QUERY, k=3)
+    results["store"] = {
+        "section_store": SECTION_STORE.relative_to(SECTION_STORE.parents[2]).as_posix(),
+        "fixed_store": FIXED_STORE.relative_to(FIXED_STORE.parents[2]).as_posix(),
+        "entries": len(stored_entries),
+        "fields": list(json.loads(SECTION_STORE.read_text(encoding="utf-8").splitlines()[0])),
+        "example_query": RETRIEVE_EXAMPLE_QUERY,
+        "example_results": [{k: r[k] for k in ("chunk_id", "score")} for r in example],
+    }
+    print("retrieve example", results["store"]["example_results"])
     RAG_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 

@@ -115,6 +115,31 @@ def embeddings_section(rag):
     ]
 
 
+# --------------------------------------------------------------------- store
+def store_section(rag):
+    store = rag["store"]
+    example = pd.DataFrame(store["example_results"]).set_index("chunk_id")
+    example.index.name = None
+    return [
+        "## 3. Store and retrieve",
+        "",
+        f"The section-chunk store is `{store['section_store']}` ({store['entries']} entries), a "
+        "plain JSON Lines file: one line per chunk with the fields "
+        + ", ".join(f"`{f}`" for f in store["fields"])
+        + " (the chunk ID, the original section text and its 384-number vector, plus "
+          f"metadata). The fixed-size chunks are stored the same way in `{store['fixed_store']}`. "
+          "No vector database is used; the code checks that the vectors read back from the file "
+          "equal the ones written.",
+        "",
+        "`retrieve(query, k=3, store=...)` embeds the query with the same MiniLM model, scores "
+        "every stored chunk with `cosine_sim` and returns the top k chunk IDs, texts and scores "
+        f"in descending order. Example, `retrieve(\"{store['example_query']}\")`:",
+        "",
+        markdown_table(example, index_label="rank / chunk", decimals=4),
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def rag_report(rag):
     lines = ["# RAG report (Part D)", "",
@@ -124,6 +149,8 @@ def rag_report(rag):
         lines += chunking_section(rag)
     if "cosine_check" in rag:
         lines += embeddings_section(rag)
+    if "store" in rag:
+        lines += store_section(rag)
     return "\n".join(lines).rstrip() + "\n"
 
 

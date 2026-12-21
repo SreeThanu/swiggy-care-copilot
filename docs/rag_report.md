@@ -82,3 +82,15 @@ Newlines are shown as ⏎.
 Both chunk sets are embedded with `all-MiniLM-L6-v2` through `src/embeddings.py` (the same CPU setup as Part C); the code asserts 384 columns: section chunks [12, 384], fixed-size chunks [15, 384].
 
 `cosine_sim(a, b)` in `src/rag.py` computes a . b / (|a| |b|) from `np.dot` and the square roots of each vector's dot product with itself. It was checked against `sklearn.metrics.pairwise.cosine_similarity` on every (section chunk, fixed chunk) pair: **180 pairs, largest absolute difference 9.78e-08**, within the required 1e-6. The tiny difference is floating-point rounding: `cosine_sim` works in float64 while scikit-learn keeps the embeddings' float32.
+
+## 3. Store and retrieve
+
+The section-chunk store is `data/processed/policy_store_sections.jsonl` (12 entries), a plain JSON Lines file: one line per chunk with the fields `chunk_id`, `policy_id`, `title`, `start`, `end`, `text`, `vector` (the chunk ID, the original section text and its 384-number vector, plus metadata). The fixed-size chunks are stored the same way in `data/processed/policy_store_fixed.jsonl`. No vector database is used; the code checks that the vectors read back from the file equal the ones written.
+
+`retrieve(query, k=3, store=...)` embeds the query with the same MiniLM model, scores every stored chunk with `cosine_sim` and returns the top k chunk IDs, texts and scores in descending order. Example, `retrieve("How long does a UPI refund take?")`:
+
+| rank / chunk | score |
+| --- | --- |
+| P02 | 0.7169 |
+| P12 | 0.4277 |
+| P01 | 0.4076 |
