@@ -23,5 +23,15 @@ ORDERS_FEATURES = PROCESSED_DIR / "orders_features.csv"
 DATA_AUDIT_REPORT = DOCS_DIR / "data_audit.md"
 EDA_REPORT = DOCS_DIR / "eda_findings.md"
 
+# Part B
+ORDERS_MODEL = PROCESSED_DIR / "orders_model.csv"
+CUSTOMER_SEGMENTS = PROCESSED_DIR / "customer_segments.csv"
+SEGMENTER = MODELS_DIR / "segmenter.pkl"
+SEGMENT_RESULTS = MODELS_DIR / "segment_results.json"
+TRAIN_RESULTS = MODELS_DIR / "train_results.json"
+MODEL_FILES = {"v1": MODELS_DIR / "model_v1.pkl", "v2": MODELS_DIR / "model_v2.pkl"}
+MODEL_REGISTRY = MODELS_DIR / "model_registry.md"
+MODELLING_REPORT = DOCS_DIR / "modelling_report.md"
+
 TARGET = "refund_requested"
 RANDOM_STATE = 42

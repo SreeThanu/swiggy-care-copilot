@@ -1,0 +1,75 @@
+{
+  "customers": 1048,
+  "columns": [
+    "orders_last_90d",
+    "avg_order_value_inr",
+    "customer_tenure_days"
+  ],
+  "n_init": 10,
+  "sweep": [
+    {
+      "K": 2,
+      "inertia": 1473.633818793647,
+      "silhouette": 0.5336936346001349,
+      "inertia drop %": null
+    },
+    {
+      "K": 3,
+      "inertia": 465.9061469687298,
+      "silhouette": 0.7000485932944325,
+      "inertia drop %": 68.38385893246314
+    },
+    {
+      "K": 4,
+      "inertia": 362.44798881831485,
+      "silhouette": 0.5824703637180253,
+      "inertia drop %": 22.205793768451553
+    },
+    {
+      "K": 5,
+      "inertia": 305.23305133740666,
+      "silhouette": 0.5776518028426956,
+      "inertia drop %": 15.785695947008948
+    },
+    {
+      "K": 6,
+      "inertia": 260.3504679346089,
+      "silhouette": 0.49185706083565106,
+      "inertia drop %": 14.704365469643799
+    }
+  ],
+  "chosen_k": 3,
+  "chosen_k_is_elbow": true,
+  "profile": [
+    {
+      "segment": 0,
+      "name": "Frequent regulars",
+      "customers": 412,
+      "orders_last_90d": 14.004854368932039,
+      "avg_order_value_inr": 278.5849514563107,
+      "customer_tenure_days": 704.5728155339806,
+      "orders": 2605,
+      "refund rate %": 9.904030710172744
+    },
+    {
+      "segment": 1,
+      "name": "Big-basket spenders",
+      "customers": 270,
+      "orders_last_90d": 5.122222222222222,
+      "avg_order_value_inr": 740.0037037037036,
+      "customer_tenure_days": 510.9925925925926,
+      "orders": 720,
+      "refund rate %": 12.777777777777779
+    },
+    {
+      "segment": 2,
+      "name": "New occasional customers",
+      "customers": 366,
+      "orders_last_90d": 2.221311475409836,
+      "avg_order_value_inr": 325.948087431694,
+      "customer_tenure_days": 60.986338797814206,
+      "orders": 675,
+      "refund rate %": 11.407407407407407
+    }
+  ]
+}

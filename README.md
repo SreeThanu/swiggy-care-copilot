@@ -38,9 +38,11 @@ python src/generate_data.py     # data/raw/orders.csv, data/raw/tickets.csv, dat
 python -m src.data              # data/processed/orders_clean.csv
 python -m src.features          # data/processed/orders_features.csv
 python -m src.part_a_reports    # docs/data_audit.md, docs/eda_findings.md
+python -m src.segments          # data/processed/customer_segments.csv, data/processed/orders_model.csv, models/segmenter.pkl
+python -m src.part_b_reports    # docs/modelling_report.md, models/model_registry.md
 ```
 
-Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Parts B to F are added here as each Part is built.
+Modules are run with `python -m` so that imports such as `from src.data import clean_orders` resolve from the repository root. The commands for Parts C to F are added here as each Part is built.
 
 ## Repository layout
 

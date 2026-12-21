@@ -1,0 +1,1049 @@
+customer_id,segment,segment_name
+C0001,1,Big-basket spenders
+C0002,1,Big-basket spenders
+C0003,2,New occasional customers
+C0004,2,New occasional customers
+C0006,2,New occasional customers
+C0010,1,Big-basket spenders
+C0011,0,Frequent regulars
+C0012,2,New occasional customers
+C0013,1,Big-basket spenders
+C0014,0,Frequent regulars
+C0015,2,New occasional customers
+C0016,1,Big-basket spenders
+C0019,0,Frequent regulars
+C0020,1,Big-basket spenders
+C0021,2,New occasional customers
+C0022,1,Big-basket spenders
+C0023,2,New occasional customers
+C0024,2,New occasional customers
+C0025,2,New occasional customers
+C0026,0,Frequent regulars
+C0027,0,Frequent regulars
+C0028,0,Frequent regulars
+C0029,1,Big-basket spenders
+C0030,1,Big-basket spenders
+C0031,0,Frequent regulars
+C0032,0,Frequent regulars
+C0033,2,New occasional customers
+C0034,1,Big-basket spenders
+C0035,0,Frequent regulars
+C0036,0,Frequent regulars
+C0037,2,New occasional customers
+C0038,2,New occasional customers
+C0039,2,New occasional customers
+C0040,2,New occasional customers
+C0042,0,Frequent regulars
+C0043,1,Big-basket spenders
+C0044,2,New occasional customers
+C0045,2,New occasional customers
+C0046,2,New occasional customers
+C0047,0,Frequent regulars
+C0049,0,Frequent regulars
+C0050,2,New occasional customers
+C0051,2,New occasional customers
+C0053,2,New occasional customers
+C0054,0,Frequent regulars
+C0055,1,Big-basket spenders
+C0056,0,Frequent regulars
+C0057,2,New occasional customers
+C0058,2,New occasional customers
+C0059,1,Big-basket spenders
+C0060,1,Big-basket spenders
+C0061,2,New occasional customers
+C0062,2,New occasional customers
+C0063,0,Frequent regulars
+C0065,0,Frequent regulars
+C0066,1,Big-basket spenders
+C0067,0,Frequent regulars
+C0068,2,New occasional customers
+C0069,0,Frequent regulars
+C0070,1,Big-basket spenders
+C0071,0,Frequent regulars
+C0072,1,Big-basket spenders
+C0073,2,New occasional customers
+C0074,1,Big-basket spenders
+C0075,2,New occasional customers
+C0076,2,New occasional customers
+C0077,1,Big-basket spenders
+C0078,2,New occasional customers
+C0079,1,Big-basket spenders
+C0080,0,Frequent regulars
+C0081,1,Big-basket spenders
+C0082,2,New occasional customers
+C0083,0,Frequent regulars
+C0084,1,Big-basket spenders
+C0085,2,New occasional customers
+C0086,0,Frequent regulars
+C0087,0,Frequent regulars
+C0088,0,Frequent regulars
+C0089,0,Frequent regulars
+C0090,0,Frequent regulars
+C0091,2,New occasional customers
+C0092,0,Frequent regulars
+C0093,0,Frequent regulars
+C0094,0,Frequent regulars
+C0095,2,New occasional customers
+C0096,0,Frequent regulars
+C0097,1,Big-basket spenders
+C0099,0,Frequent regulars
+C0100,0,Frequent regulars
+C0101,2,New occasional customers
+C0102,0,Frequent regulars
+C0103,0,Frequent regulars
+C0105,2,New occasional customers
+C0106,0,Frequent regulars
+C0107,0,Frequent regulars
+C0108,1,Big-basket spenders
+C0109,0,Frequent regulars
+C0110,0,Frequent regulars
+C0111,1,Big-basket spenders
+C0112,2,New occasional customers
+C0113,1,Big-basket spenders
+C0115,1,Big-basket spenders
+C0116,0,Frequent regulars
+C0117,1,Big-basket spenders
+C0118,0,Frequent regulars
+C0119,0,Frequent regulars
+C0120,2,New occasional customers
+C0121,0,Frequent regulars
+C0122,2,New occasional customers
+C0123,0,Frequent regulars
+C0124,0,Frequent regulars
+C0125,0,Frequent regulars
+C0126,2,New occasional customers
+C0128,0,Frequent regulars
+C0129,2,New occasional customers
+C0130,1,Big-basket spenders
+C0131,2,New occasional customers
+C0132,0,Frequent regulars
+C0133,1,Big-basket spenders
+C0134,1,Big-basket spenders
+C0135,2,New occasional customers
+C0136,2,New occasional customers
+C0137,2,New occasional customers
+C0138,1,Big-basket spenders
+C0139,2,New occasional customers
+C0141,2,New occasional customers
+C0142,2,New occasional customers
+C0143,2,New occasional customers
+C0144,1,Big-basket spenders
+C0145,2,New occasional customers
+C0146,2,New occasional customers
+C0148,0,Frequent regulars
+C0149,0,Frequent regulars
+C0150,0,Frequent regulars
+C0151,2,New occasional customers
+C0152,2,New occasional customers
+C0153,1,Big-basket spenders
+C0154,0,Frequent regulars
+C0155,2,New occasional customers
+C0156,2,New occasional customers
+C0157,0,Frequent regulars
+C0158,0,Frequent regulars
+C0159,0,Frequent regulars
+C0160,1,Big-basket spenders
+C0162,0,Frequent regulars
+C0164,2,New occasional customers
+C0165,0,Frequent regulars
+C0166,0,Frequent regulars
+C0167,2,New occasional customers
+C0168,1,Big-basket spenders
+C0172,2,New occasional customers
+C0173,2,New occasional customers
+C0175,0,Frequent regulars
+C0178,1,Big-basket spenders
+C0179,0,Frequent regulars
+C0180,1,Big-basket spenders
+C0181,0,Frequent regulars
+C0183,0,Frequent regulars
+C0184,0,Frequent regulars
+C0185,2,New occasional customers
+C0186,0,Frequent regulars
+C0187,0,Frequent regulars
+C0188,2,New occasional customers
+C0189,1,Big-basket spenders
+C0190,1,Big-basket spenders
+C0191,1,Big-basket spenders
+C0192,2,New occasional customers
+C0194,2,New occasional customers
+C0195,0,Frequent regulars
+C0196,0,Frequent regulars
+C0198,2,New occasional customers
+C0199,2,New occasional customers
+C0200,2,New occasional customers
+C0201,0,Frequent regulars
+C0202,0,Frequent regulars
+C0203,1,Big-basket spenders
+C0204,0,Frequent regulars
+C0206,0,Frequent regulars
+C0207,2,New occasional customers
+C0208,1,Big-basket spenders
+C0212,1,Big-basket spenders
+C0213,0,Frequent regulars
+C0214,2,New occasional customers
+C0215,0,Frequent regulars
+C0216,1,Big-basket spenders
+C0218,0,Frequent regulars
+C0219,0,Frequent regulars
+C0220,2,New occasional customers
+C0221,1,Big-basket spenders
+C0222,2,New occasional customers
+C0223,2,New occasional customers
+C0224,2,New occasional customers
+C0225,0,Frequent regulars
+C0226,0,Frequent regulars
+C0227,0,Frequent regulars
+C0229,2,New occasional customers
+C0230,2,New occasional customers
+C0231,0,Frequent regulars
+C0232,2,New occasional customers
+C0233,0,Frequent regulars
+C0234,2,New occasional customers
+C0236,0,Frequent regulars
+C0237,0,Frequent regulars
+C0238,1,Big-basket spenders
+C0240,0,Frequent regulars
+C0241,2,New occasional customers
+C0242,1,Big-basket spenders
+C0243,1,Big-basket spenders
+C0244,1,Big-basket spenders
+C0245,0,Frequent regulars
+C0246,1,Big-basket spenders
+C0247,1,Big-basket spenders
+C0248,1,Big-basket spenders
+C0250,0,Frequent regulars
+C0251,0,Frequent regulars
+C0252,1,Big-basket spenders
+C0253,0,Frequent regulars
+C0255,2,New occasional customers
+C0256,2,New occasional customers
+C0258,0,Frequent regulars
+C0259,1,Big-basket spenders
+C0262,1,Big-basket spenders
+C0263,2,New occasional customers
+C0264,2,New occasional customers
+C0265,1,Big-basket spenders
+C0266,1,Big-basket spenders
+C0267,0,Frequent regulars
+C0268,2,New occasional customers
+C0269,1,Big-basket spenders
+C0270,0,Frequent regulars
+C0271,0,Frequent regulars
+C0273,0,Frequent regulars
+C0274,2,New occasional customers
+C0276,2,New occasional customers
+C0279,2,New occasional customers
+C0282,2,New occasional customers
+C0283,0,Frequent regulars
+C0284,2,New occasional customers
+C0285,2,New occasional customers
+C0288,0,Frequent regulars
+C0289,2,New occasional customers
+C0290,2,New occasional customers
+C0291,2,New occasional customers
+C0293,1,Big-basket spenders
+C0294,2,New occasional customers
+C0295,1,Big-basket spenders
+C0296,2,New occasional customers
+C0297,0,Frequent regulars
+C0298,2,New occasional customers
+C0299,2,New occasional customers
+C0300,2,New occasional customers
+C0301,1,Big-basket spenders
+C0302,0,Frequent regulars
+C0303,2,New occasional customers
+C0304,0,Frequent regulars
+C0305,1,Big-basket spenders
+C0306,2,New occasional customers
+C0307,2,New occasional customers
+C0308,2,New occasional customers
+C0309,2,New occasional customers
+C0310,0,Frequent regulars
+C0313,2,New occasional customers
+C0314,2,New occasional customers
+C0315,2,New occasional customers
+C0316,1,Big-basket spenders
+C0317,2,New occasional customers
+C0318,0,Frequent regulars
+C0319,2,New occasional customers
+C0320,2,New occasional customers
+C0321,2,New occasional customers
+C0322,2,New occasional customers
+C0323,0,Frequent regulars
+C0324,1,Big-basket spenders
+C0325,2,New occasional customers
+C0326,2,New occasional customers
+C0327,0,Frequent regulars
+C0328,1,Big-basket spenders
+C0329,1,Big-basket spenders
+C0330,1,Big-basket spenders
+C0331,0,Frequent regulars
+C0332,1,Big-basket spenders
+C0333,0,Frequent regulars
+C0334,0,Frequent regulars
+C0335,2,New occasional customers
+C0336,2,New occasional customers
+C0337,2,New occasional customers
+C0338,2,New occasional customers
+C0339,1,Big-basket spenders
+C0340,1,Big-basket spenders
+C0341,2,New occasional customers
+C0342,0,Frequent regulars
+C0343,2,New occasional customers
+C0344,2,New occasional customers
+C0345,1,Big-basket spenders
+C0348,0,Frequent regulars
+C0349,1,Big-basket spenders
+C0350,1,Big-basket spenders
+C0351,2,New occasional customers
+C0352,1,Big-basket spenders
+C0353,1,Big-basket spenders
+C0354,0,Frequent regulars
+C0355,0,Frequent regulars
+C0356,0,Frequent regulars
+C0357,0,Frequent regulars
+C0358,1,Big-basket spenders
+C0359,2,New occasional customers
+C0361,0,Frequent regulars
+C0362,2,New occasional customers
+C0363,0,Frequent regulars
+C0364,2,New occasional customers
+C0365,0,Frequent regulars
+C0366,0,Frequent regulars
+C0368,2,New occasional customers
+C0369,1,Big-basket spenders
+C0370,1,Big-basket spenders
+C0371,0,Frequent regulars
+C0372,2,New occasional customers
+C0373,0,Frequent regulars
+C0374,2,New occasional customers
+C0376,0,Frequent regulars
+C0377,1,Big-basket spenders
+C0378,2,New occasional customers
+C0379,0,Frequent regulars
+C0380,1,Big-basket spenders
+C0381,2,New occasional customers
+C0382,1,Big-basket spenders
+C0383,0,Frequent regulars
+C0384,0,Frequent regulars
+C0385,2,New occasional customers
+C0386,1,Big-basket spenders
+C0387,2,New occasional customers
+C0388,0,Frequent regulars
+C0389,0,Frequent regulars
+C0390,0,Frequent regulars
+C0391,0,Frequent regulars
+C0392,1,Big-basket spenders
+C0393,1,Big-basket spenders
+C0394,1,Big-basket spenders
+C0395,1,Big-basket spenders
+C0396,1,Big-basket spenders
+C0397,2,New occasional customers
+C0398,0,Frequent regulars
+C0399,0,Frequent regulars
+C0400,2,New occasional customers
+C0401,2,New occasional customers
+C0403,1,Big-basket spenders
+C0404,2,New occasional customers
+C0406,0,Frequent regulars
+C0407,2,New occasional customers
+C0408,1,Big-basket spenders
+C0410,0,Frequent regulars
+C0411,0,Frequent regulars
+C0412,0,Frequent regulars
+C0413,2,New occasional customers
+C0414,0,Frequent regulars
+C0415,1,Big-basket spenders
+C0416,2,New occasional customers
+C0417,0,Frequent regulars
+C0418,1,Big-basket spenders
+C0419,2,New occasional customers
+C0420,0,Frequent regulars
+C0421,2,New occasional customers
+C0422,1,Big-basket spenders
+C0423,0,Frequent regulars
+C0424,2,New occasional customers
+C0426,1,Big-basket spenders
+C0427,0,Frequent regulars
+C0428,1,Big-basket spenders
+C0430,0,Frequent regulars
+C0433,2,New occasional customers
+C0434,0,Frequent regulars
+C0435,0,Frequent regulars
+C0436,2,New occasional customers
+C0437,2,New occasional customers
+C0438,2,New occasional customers
+C0440,2,New occasional customers
+C0441,2,New occasional customers
+C0442,2,New occasional customers
+C0443,0,Frequent regulars
+C0444,1,Big-basket spenders
+C0445,0,Frequent regulars
+C0446,1,Big-basket spenders
+C0447,2,New occasional customers
+C0448,2,New occasional customers
+C0449,2,New occasional customers
+C0450,0,Frequent regulars
+C0451,1,Big-basket spenders
+C0452,1,Big-basket spenders
+C0453,2,New occasional customers
+C0454,1,Big-basket spenders
+C0455,2,New occasional customers
+C0456,0,Frequent regulars
+C0457,2,New occasional customers
+C0458,2,New occasional customers
+C0459,0,Frequent regulars
+C0460,1,Big-basket spenders
+C0461,1,Big-basket spenders
+C0462,1,Big-basket spenders
+C0463,0,Frequent regulars
+C0464,1,Big-basket spenders
+C0466,2,New occasional customers
+C0467,2,New occasional customers
+C0468,0,Frequent regulars
+C0469,0,Frequent regulars
+C0471,2,New occasional customers
+C0473,0,Frequent regulars
+C0474,1,Big-basket spenders
+C0475,1,Big-basket spenders
+C0476,1,Big-basket spenders
+C0478,0,Frequent regulars
+C0479,0,Frequent regulars
+C0480,0,Frequent regulars
+C0483,1,Big-basket spenders
+C0484,0,Frequent regulars
+C0485,1,Big-basket spenders
+C0486,0,Frequent regulars
+C0487,0,Frequent regulars
+C0488,0,Frequent regulars
+C0489,2,New occasional customers
+C0490,0,Frequent regulars
+C0491,0,Frequent regulars
+C0492,0,Frequent regulars
+C0493,2,New occasional customers
+C0494,2,New occasional customers
+C0495,1,Big-basket spenders
+C0498,0,Frequent regulars
+C0499,0,Frequent regulars
+C0500,1,Big-basket spenders
+C0501,1,Big-basket spenders
+C0502,0,Frequent regulars
+C0503,0,Frequent regulars
+C0504,2,New occasional customers
+C0506,2,New occasional customers
+C0507,1,Big-basket spenders
+C0508,0,Frequent regulars
+C0509,0,Frequent regulars
+C0510,0,Frequent regulars
+C0511,2,New occasional customers
+C0512,0,Frequent regulars
+C0513,2,New occasional customers
+C0514,0,Frequent regulars
+C0515,0,Frequent regulars
+C0516,2,New occasional customers
+C0517,1,Big-basket spenders
+C0519,0,Frequent regulars
+C0520,0,Frequent regulars
+C0521,2,New occasional customers
+C0523,0,Frequent regulars
+C0524,1,Big-basket spenders
+C0525,0,Frequent regulars
+C0526,1,Big-basket spenders
+C0527,2,New occasional customers
+C0528,0,Frequent regulars
+C0529,1,Big-basket spenders
+C0530,0,Frequent regulars
+C0531,0,Frequent regulars
+C0532,1,Big-basket spenders
+C0533,1,Big-basket spenders
+C0534,0,Frequent regulars
+C0535,2,New occasional customers
+C0536,1,Big-basket spenders
+C0539,0,Frequent regulars
+C0540,2,New occasional customers
+C0541,2,New occasional customers
+C0542,1,Big-basket spenders
+C0543,2,New occasional customers
+C0544,2,New occasional customers
+C0545,0,Frequent regulars
+C0546,0,Frequent regulars
+C0547,0,Frequent regulars
+C0548,1,Big-basket spenders
+C0549,2,New occasional customers
+C0550,0,Frequent regulars
+C0551,0,Frequent regulars
+C0553,2,New occasional customers
+C0555,0,Frequent regulars
+C0556,2,New occasional customers
+C0557,1,Big-basket spenders
+C0558,1,Big-basket spenders
+C0559,0,Frequent regulars
+C0560,0,Frequent regulars
+C0561,2,New occasional customers
+C0563,0,Frequent regulars
+C0564,0,Frequent regulars
+C0565,2,New occasional customers
+C0566,2,New occasional customers
+C0567,1,Big-basket spenders
+C0568,0,Frequent regulars
+C0569,1,Big-basket spenders
+C0570,0,Frequent regulars
+C0571,2,New occasional customers
+C0572,0,Frequent regulars
+C0573,2,New occasional customers
+C0574,1,Big-basket spenders
+C0575,2,New occasional customers
+C0576,0,Frequent regulars
+C0578,2,New occasional customers
+C0579,2,New occasional customers
+C0580,0,Frequent regulars
+C0581,0,Frequent regulars
+C0582,1,Big-basket spenders
+C0583,2,New occasional customers
+C0584,1,Big-basket spenders
+C0586,2,New occasional customers
+C0587,0,Frequent regulars
+C0588,1,Big-basket spenders
+C0589,0,Frequent regulars
+C0590,2,New occasional customers
+C0591,0,Frequent regulars
+C0592,2,New occasional customers
+C0593,0,Frequent regulars
+C0594,0,Frequent regulars
+C0595,1,Big-basket spenders
+C0596,1,Big-basket spenders
+C0597,0,Frequent regulars
+C0598,1,Big-basket spenders
+C0599,0,Frequent regulars
+C0600,1,Big-basket spenders
+C0601,1,Big-basket spenders
+C0602,0,Frequent regulars
+C0603,1,Big-basket spenders
+C0604,1,Big-basket spenders
+C0606,0,Frequent regulars
+C0607,0,Frequent regulars
+C0608,2,New occasional customers
+C0610,0,Frequent regulars
+C0611,0,Frequent regulars
+C0612,0,Frequent regulars
+C0613,0,Frequent regulars
+C0614,1,Big-basket spenders
+C0615,0,Frequent regulars
+C0616,0,Frequent regulars
+C0617,0,Frequent regulars
+C0618,0,Frequent regulars
+C0619,2,New occasional customers
+C0620,0,Frequent regulars
+C0622,2,New occasional customers
+C0623,2,New occasional customers
+C0624,1,Big-basket spenders
+C0625,1,Big-basket spenders
+C0626,1,Big-basket spenders
+C0627,2,New occasional customers
+C0628,0,Frequent regulars
+C0629,0,Frequent regulars
+C0630,1,Big-basket spenders
+C0631,0,Frequent regulars
+C0633,2,New occasional customers
+C0634,1,Big-basket spenders
+C0635,1,Big-basket spenders
+C0637,2,New occasional customers
+C0638,2,New occasional customers
+C0640,2,New occasional customers
+C0641,2,New occasional customers
+C0642,2,New occasional customers
+C0643,1,Big-basket spenders
+C0644,0,Frequent regulars
+C0645,0,Frequent regulars
+C0646,0,Frequent regulars
+C0647,0,Frequent regulars
+C0648,1,Big-basket spenders
+C0649,1,Big-basket spenders
+C0650,0,Frequent regulars
+C0651,0,Frequent regulars
+C0652,2,New occasional customers
+C0653,2,New occasional customers
+C0654,2,New occasional customers
+C0655,2,New occasional customers
+C0656,1,Big-basket spenders
+C0657,0,Frequent regulars
+C0658,2,New occasional customers
+C0659,0,Frequent regulars
+C0660,2,New occasional customers
+C0661,0,Frequent regulars
+C0662,0,Frequent regulars
+C0663,2,New occasional customers
+C0664,0,Frequent regulars
+C0666,0,Frequent regulars
+C0667,0,Frequent regulars
+C0668,0,Frequent regulars
+C0671,0,Frequent regulars
+C0672,0,Frequent regulars
+C0673,1,Big-basket spenders
+C0674,0,Frequent regulars
+C0675,0,Frequent regulars
+C0676,2,New occasional customers
+C0677,2,New occasional customers
+C0678,0,Frequent regulars
+C0679,1,Big-basket spenders
+C0680,2,New occasional customers
+C0681,0,Frequent regulars
+C0682,1,Big-basket spenders
+C0683,2,New occasional customers
+C0684,2,New occasional customers
+C0686,1,Big-basket spenders
+C0688,2,New occasional customers
+C0689,0,Frequent regulars
+C0690,2,New occasional customers
+C0692,2,New occasional customers
+C0693,1,Big-basket spenders
+C0694,1,Big-basket spenders
+C0695,2,New occasional customers
+C0696,2,New occasional customers
+C0697,2,New occasional customers
+C0698,1,Big-basket spenders
+C0699,1,Big-basket spenders
+C0700,2,New occasional customers
+C0701,0,Frequent regulars
+C0702,1,Big-basket spenders
+C0703,0,Frequent regulars
+C0704,2,New occasional customers
+C0705,0,Frequent regulars
+C0706,1,Big-basket spenders
+C0707,0,Frequent regulars
+C0708,1,Big-basket spenders
+C0709,0,Frequent regulars
+C0710,2,New occasional customers
+C0711,0,Frequent regulars
+C0712,2,New occasional customers
+C0713,0,Frequent regulars
+C0714,2,New occasional customers
+C0715,2,New occasional customers
+C0716,0,Frequent regulars
+C0717,0,Frequent regulars
+C0718,2,New occasional customers
+C0719,0,Frequent regulars
+C0721,2,New occasional customers
+C0722,0,Frequent regulars
+C0723,0,Frequent regulars
+C0724,0,Frequent regulars
+C0725,2,New occasional customers
+C0726,0,Frequent regulars
+C0727,1,Big-basket spenders
+C0728,2,New occasional customers
+C0729,1,Big-basket spenders
+C0730,1,Big-basket spenders
+C0732,2,New occasional customers
+C0733,0,Frequent regulars
+C0734,1,Big-basket spenders
+C0735,2,New occasional customers
+C0736,0,Frequent regulars
+C0737,0,Frequent regulars
+C0738,1,Big-basket spenders
+C0739,2,New occasional customers
+C0740,0,Frequent regulars
+C0741,0,Frequent regulars
+C0742,0,Frequent regulars
+C0743,2,New occasional customers
+C0744,2,New occasional customers
+C0745,2,New occasional customers
+C0746,0,Frequent regulars
+C0747,1,Big-basket spenders
+C0748,2,New occasional customers
+C0749,1,Big-basket spenders
+C0750,2,New occasional customers
+C0751,1,Big-basket spenders
+C0752,2,New occasional customers
+C0753,1,Big-basket spenders
+C0754,0,Frequent regulars
+C0755,0,Frequent regulars
+C0756,1,Big-basket spenders
+C0757,2,New occasional customers
+C0758,1,Big-basket spenders
+C0759,2,New occasional customers
+C0760,1,Big-basket spenders
+C0761,1,Big-basket spenders
+C0762,1,Big-basket spenders
+C0763,1,Big-basket spenders
+C0765,2,New occasional customers
+C0766,0,Frequent regulars
+C0767,2,New occasional customers
+C0768,1,Big-basket spenders
+C0769,1,Big-basket spenders
+C0770,2,New occasional customers
+C0772,2,New occasional customers
+C0773,0,Frequent regulars
+C0774,0,Frequent regulars
+C0775,1,Big-basket spenders
+C0776,0,Frequent regulars
+C0777,0,Frequent regulars
+C0778,2,New occasional customers
+C0779,0,Frequent regulars
+C0780,0,Frequent regulars
+C0781,0,Frequent regulars
+C0782,1,Big-basket spenders
+C0783,2,New occasional customers
+C0784,0,Frequent regulars
+C0786,0,Frequent regulars
+C0787,2,New occasional customers
+C0788,0,Frequent regulars
+C0789,1,Big-basket spenders
+C0790,0,Frequent regulars
+C0791,0,Frequent regulars
+C0792,0,Frequent regulars
+C0793,0,Frequent regulars
+C0794,0,Frequent regulars
+C0795,2,New occasional customers
+C0796,1,Big-basket spenders
+C0797,0,Frequent regulars
+C0798,0,Frequent regulars
+C0799,1,Big-basket spenders
+C0800,2,New occasional customers
+C0802,0,Frequent regulars
+C0803,1,Big-basket spenders
+C0804,2,New occasional customers
+C0805,2,New occasional customers
+C0806,0,Frequent regulars
+C0807,2,New occasional customers
+C0809,0,Frequent regulars
+C0811,1,Big-basket spenders
+C0812,2,New occasional customers
+C0813,0,Frequent regulars
+C0814,2,New occasional customers
+C0815,1,Big-basket spenders
+C0816,2,New occasional customers
+C0817,2,New occasional customers
+C0818,1,Big-basket spenders
+C0819,2,New occasional customers
+C0820,1,Big-basket spenders
+C0821,2,New occasional customers
+C0823,2,New occasional customers
+C0824,2,New occasional customers
+C0825,1,Big-basket spenders
+C0826,2,New occasional customers
+C0828,0,Frequent regulars
+C0829,0,Frequent regulars
+C0830,2,New occasional customers
+C0831,1,Big-basket spenders
+C0832,1,Big-basket spenders
+C0833,0,Frequent regulars
+C0834,2,New occasional customers
+C0837,2,New occasional customers
+C0838,0,Frequent regulars
+C0839,0,Frequent regulars
+C0840,0,Frequent regulars
+C0841,2,New occasional customers
+C0842,2,New occasional customers
+C0843,2,New occasional customers
+C0844,0,Frequent regulars
+C0845,0,Frequent regulars
+C0846,0,Frequent regulars
+C0849,1,Big-basket spenders
+C0850,2,New occasional customers
+C0851,0,Frequent regulars
+C0852,2,New occasional customers
+C0853,2,New occasional customers
+C0854,1,Big-basket spenders
+C0855,2,New occasional customers
+C0856,2,New occasional customers
+C0857,1,Big-basket spenders
+C0859,1,Big-basket spenders
+C0860,0,Frequent regulars
+C0861,0,Frequent regulars
+C0862,2,New occasional customers
+C0863,2,New occasional customers
+C0864,0,Frequent regulars
+C0865,0,Frequent regulars
+C0866,2,New occasional customers
+C0867,2,New occasional customers
+C0868,1,Big-basket spenders
+C0869,2,New occasional customers
+C0870,1,Big-basket spenders
+C0871,0,Frequent regulars
+C0872,0,Frequent regulars
+C0873,1,Big-basket spenders
+C0874,0,Frequent regulars
+C0876,2,New occasional customers
+C0877,1,Big-basket spenders
+C0878,1,Big-basket spenders
+C0879,2,New occasional customers
+C0881,2,New occasional customers
+C0882,0,Frequent regulars
+C0883,1,Big-basket spenders
+C0884,0,Frequent regulars
+C0885,1,Big-basket spenders
+C0886,1,Big-basket spenders
+C0888,0,Frequent regulars
+C0889,1,Big-basket spenders
+C0890,0,Frequent regulars
+C0892,2,New occasional customers
+C0893,1,Big-basket spenders
+C0894,2,New occasional customers
+C0895,2,New occasional customers
+C0897,0,Frequent regulars
+C0898,2,New occasional customers
+C0899,0,Frequent regulars
+C0900,2,New occasional customers
+C0901,1,Big-basket spenders
+C0902,0,Frequent regulars
+C0904,1,Big-basket spenders
+C0905,2,New occasional customers
+C0906,1,Big-basket spenders
+C0907,2,New occasional customers
+C0908,0,Frequent regulars
+C0910,1,Big-basket spenders
+C0911,0,Frequent regulars
+C0912,2,New occasional customers
+C0913,1,Big-basket spenders
+C0914,1,Big-basket spenders
+C0915,0,Frequent regulars
+C0917,0,Frequent regulars
+C0918,0,Frequent regulars
+C0919,2,New occasional customers
+C0920,0,Frequent regulars
+C0921,0,Frequent regulars
+C0922,2,New occasional customers
+C0923,0,Frequent regulars
+C0924,0,Frequent regulars
+C0925,1,Big-basket spenders
+C0926,1,Big-basket spenders
+C0927,0,Frequent regulars
+C0928,0,Frequent regulars
+C0929,0,Frequent regulars
+C0930,2,New occasional customers
+C0931,0,Frequent regulars
+C0932,2,New occasional customers
+C0935,0,Frequent regulars
+C0936,0,Frequent regulars
+C0937,2,New occasional customers
+C0938,1,Big-basket spenders
+C0939,0,Frequent regulars
+C0940,2,New occasional customers
+C0942,1,Big-basket spenders
+C0943,0,Frequent regulars
+C0944,2,New occasional customers
+C0945,0,Frequent regulars
+C0946,2,New occasional customers
+C0947,0,Frequent regulars
+C0948,0,Frequent regulars
+C0949,1,Big-basket spenders
+C0950,0,Frequent regulars
+C0951,0,Frequent regulars
+C0952,1,Big-basket spenders
+C0953,2,New occasional customers
+C0954,2,New occasional customers
+C0955,1,Big-basket spenders
+C0956,2,New occasional customers
+C0957,0,Frequent regulars
+C0958,2,New occasional customers
+C0959,0,Frequent regulars
+C0960,2,New occasional customers
+C0961,0,Frequent regulars
+C0962,1,Big-basket spenders
+C0963,0,Frequent regulars
+C0966,0,Frequent regulars
+C0967,0,Frequent regulars
+C0968,2,New occasional customers
+C0969,2,New occasional customers
+C0970,2,New occasional customers
+C0972,2,New occasional customers
+C0973,1,Big-basket spenders
+C0974,2,New occasional customers
+C0975,2,New occasional customers
+C0976,2,New occasional customers
+C0977,0,Frequent regulars
+C0978,2,New occasional customers
+C0979,2,New occasional customers
+C0980,0,Frequent regulars
+C0981,0,Frequent regulars
+C0982,0,Frequent regulars
+C0983,2,New occasional customers
+C0984,1,Big-basket spenders
+C0985,0,Frequent regulars
+C0987,2,New occasional customers
+C0988,2,New occasional customers
+C0989,0,Frequent regulars
+C0990,2,New occasional customers
+C0991,1,Big-basket spenders
+C0992,0,Frequent regulars
+C0993,0,Frequent regulars
+C0994,0,Frequent regulars
+C0995,2,New occasional customers
+C0996,2,New occasional customers
+C0997,0,Frequent regulars
+C0998,0,Frequent regulars
+C0999,1,Big-basket spenders
+C1000,0,Frequent regulars
+C1002,1,Big-basket spenders
+C1003,0,Frequent regulars
+C1004,2,New occasional customers
+C1005,0,Frequent regulars
+C1006,2,New occasional customers
+C1007,2,New occasional customers
+C1008,1,Big-basket spenders
+C1009,0,Frequent regulars
+C1010,0,Frequent regulars
+C1011,1,Big-basket spenders
+C1014,0,Frequent regulars
+C1015,0,Frequent regulars
+C1016,2,New occasional customers
+C1017,0,Frequent regulars
+C1018,0,Frequent regulars
+C1019,0,Frequent regulars
+C1020,2,New occasional customers
+C1021,1,Big-basket spenders
+C1022,1,Big-basket spenders
+C1023,0,Frequent regulars
+C1024,2,New occasional customers
+C1025,1,Big-basket spenders
+C1027,1,Big-basket spenders
+C1028,1,Big-basket spenders
+C1030,1,Big-basket spenders
+C1031,1,Big-basket spenders
+C1033,0,Frequent regulars
+C1034,2,New occasional customers
+C1035,0,Frequent regulars
+C1036,2,New occasional customers
+C1038,0,Frequent regulars
+C1039,0,Frequent regulars
+C1040,2,New occasional customers
+C1041,0,Frequent regulars
+C1043,2,New occasional customers
+C1044,0,Frequent regulars
+C1045,1,Big-basket spenders
+C1046,2,New occasional customers
+C1047,0,Frequent regulars
+C1048,0,Frequent regulars
+C1049,0,Frequent regulars
+C1050,0,Frequent regulars
+C1051,2,New occasional customers
+C1052,2,New occasional customers
+C1053,0,Frequent regulars
+C1054,0,Frequent regulars
+C1056,1,Big-basket spenders
+C1058,0,Frequent regulars
+C1059,1,Big-basket spenders
+C1061,2,New occasional customers
+C1062,1,Big-basket spenders
+C1063,1,Big-basket spenders
+C1064,0,Frequent regulars
+C1065,2,New occasional customers
+C1066,0,Frequent regulars
+C1067,1,Big-basket spenders
+C1068,2,New occasional customers
+C1069,0,Frequent regulars
+C1070,0,Frequent regulars
+C1071,1,Big-basket spenders
+C1072,2,New occasional customers
+C1074,0,Frequent regulars
+C1075,2,New occasional customers
+C1076,1,Big-basket spenders
+C1077,1,Big-basket spenders
+C1078,0,Frequent regulars
+C1079,1,Big-basket spenders
+C1080,0,Frequent regulars
+C1082,0,Frequent regulars
+C1083,1,Big-basket spenders
+C1084,0,Frequent regulars
+C1085,1,Big-basket spenders
+C1086,0,Frequent regulars
+C1087,2,New occasional customers
+C1088,1,Big-basket spenders
+C1089,2,New occasional customers
+C1090,2,New occasional customers
+C1091,2,New occasional customers
+C1092,2,New occasional customers
+C1093,1,Big-basket spenders
+C1094,0,Frequent regulars
+C1095,0,Frequent regulars
+C1096,0,Frequent regulars
+C1097,1,Big-basket spenders
+C1098,0,Frequent regulars
+C1101,2,New occasional customers
+C1102,0,Frequent regulars
+C1103,1,Big-basket spenders
+C1104,1,Big-basket spenders
+C1105,2,New occasional customers
+C1106,2,New occasional customers
+C1107,2,New occasional customers
+C1110,2,New occasional customers
+C1111,1,Big-basket spenders
+C1113,0,Frequent regulars
+C1114,0,Frequent regulars
+C1115,0,Frequent regulars
+C1116,0,Frequent regulars
+C1118,1,Big-basket spenders
+C1119,2,New occasional customers
+C1120,0,Frequent regulars
+C1121,0,Frequent regulars
+C1122,2,New occasional customers
+C1123,1,Big-basket spenders
+C1124,1,Big-basket spenders
+C1125,2,New occasional customers
+C1126,0,Frequent regulars
+C1127,0,Frequent regulars
+C1128,2,New occasional customers
+C1129,2,New occasional customers
+C1131,1,Big-basket spenders
+C1132,0,Frequent regulars
+C1134,0,Frequent regulars
+C1135,0,Frequent regulars
+C1138,0,Frequent regulars
+C1139,2,New occasional customers
+C1140,0,Frequent regulars
+C1141,2,New occasional customers
+C1142,1,Big-basket spenders
+C1143,0,Frequent regulars
+C1144,2,New occasional customers
+C1145,0,Frequent regulars
+C1146,2,New occasional customers
+C1147,0,Frequent regulars
+C1148,2,New occasional customers
+C1149,2,New occasional customers
+C1151,1,Big-basket spenders
+C1152,0,Frequent regulars
+C1153,0,Frequent regulars
+C1154,0,Frequent regulars
+C1155,0,Frequent regulars
+C1156,0,Frequent regulars
+C1157,0,Frequent regulars
+C1159,1,Big-basket spenders
+C1160,2,New occasional customers
+C1161,1,Big-basket spenders
+C1162,1,Big-basket spenders
+C1163,2,New occasional customers
+C1164,1,Big-basket spenders
+C1165,1,Big-basket spenders
+C1166,0,Frequent regulars
+C1167,2,New occasional customers
+C1168,1,Big-basket spenders
+C1170,2,New occasional customers
+C1171,0,Frequent regulars
+C1172,2,New occasional customers
+C1173,2,New occasional customers
+C1174,2,New occasional customers
+C1177,2,New occasional customers
+C1178,1,Big-basket spenders
+C1179,2,New occasional customers
+C1180,2,New occasional customers
+C1181,0,Frequent regulars
+C1182,2,New occasional customers
+C1183,0,Frequent regulars
+C1184,1,Big-basket spenders
+C1185,1,Big-basket spenders
+C1186,2,New occasional customers
+C1187,0,Frequent regulars
+C1188,1,Big-basket spenders
+C1189,2,New occasional customers
+C1190,0,Frequent regulars
+C1191,0,Frequent regulars
+C1192,1,Big-basket spenders
+C1193,1,Big-basket spenders
+C1194,1,Big-basket spenders
+C1195,2,New occasional customers
+C1196,2,New occasional customers
+C1197,1,Big-basket spenders
+C1198,1,Big-basket spenders
+C1199,0,Frequent regulars
+C1200,2,New occasional customers
