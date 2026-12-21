@@ -47,9 +47,9 @@ def segments_section(seg):
         "",
         f"**Chosen K = {k}.** {elbow_sentence} K={k} also has the highest silhouette score "
         f"({best['silhouette']:.4f}, against {sweep.loc[runner_up, 'silhouette']:.4f} for the "
-        f"next best, K={runner_up}), so its clusters are both compact and well separated. "
-        "Both measures point to the same K, which matches the three customer behaviours "
-        "visible in the profile below.",
+        f"next best, K={runner_up}), so its clusters are both compact and well separated."
+        + (" Both measures point to the same K, and the profile below shows one distinct "
+           "customer behaviour per segment." if seg["chosen_k_is_elbow"] else ""),
         "",
         "### Segment profile",
         "",
@@ -66,6 +66,26 @@ def segments_section(seg):
     return lines
 
 
+# --------------------------------------------------------------------- split
+def split_section(train):
+    split = pd.DataFrame(train["split"]).T
+    segment_inputs = [c for c in train["feature_columns"] if c.startswith("segment_")]
+    return [
+        "## 2. Train/test split",
+        "",
+        "`data/processed/orders_model.csv` split 80/20 with `random_state=42`, stratified on "
+        "`refund_requested`, so the refund rate is the same in both parts.",
+        "",
+        markdown_table(split, index_label="part", decimals=3),
+        "",
+        f"The model uses {len(train['feature_columns'])} input columns: every column of the "
+        "feature table except `order_id`, `customer_id`, `refund_requested` and the text label "
+        "`distance_band` (its ordinal `distance_band_code` is used instead), with `segment` "
+        "one-hot encoded as " + ", ".join(f"`{c}`" for c in segment_inputs) + ".",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def modelling_report(seg, train):
     lines = ["# Modelling report (Part B)", "",
@@ -73,6 +93,8 @@ def modelling_report(seg, train):
              "`python -m src.segments` and `python -m src.train`.", ""]
     if seg:
         lines += segments_section(seg)
+    if "split" in train:
+        lines += split_section(train)
     return "\n".join(lines).rstrip() + "\n"
 
 

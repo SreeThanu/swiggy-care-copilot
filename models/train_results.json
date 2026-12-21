@@ -1,0 +1,61 @@
+{
+  "feature_columns": [
+    "order_hour",
+    "items_count",
+    "order_value_inr",
+    "delivery_distance_km",
+    "promised_eta_min",
+    "actual_delivery_min",
+    "restaurant_rating",
+    "customer_age",
+    "customer_tenure_days",
+    "orders_last_90d",
+    "avg_order_value_inr",
+    "is_high_value_order",
+    "order_month",
+    "order_dayofweek",
+    "is_weekend",
+    "delay_min",
+    "delay_ratio",
+    "value_per_item",
+    "distance_band_code",
+    "membership_level_code",
+    "city_tier_metro",
+    "city_tier_tier_2",
+    "cuisine_category_north_indian",
+    "cuisine_category_south_indian",
+    "cuisine_category_biryani",
+    "cuisine_category_fast_food",
+    "cuisine_category_desserts",
+    "cuisine_category_chinese",
+    "payment_mode_upi",
+    "payment_mode_card",
+    "payment_mode_cash_on_delivery",
+    "payment_mode_wallet",
+    "weather_clear",
+    "weather_rain",
+    "segment_0",
+    "segment_1",
+    "segment_2"
+  ],
+  "split": {
+    "train": {
+      "no refund (0)": 2858,
+      "refund (1)": 342,
+      "total": 3200,
+      "refund rate %": 10.6875
+    },
+    "test": {
+      "no refund (0)": 715,
+      "refund (1)": 85,
+      "total": 800,
+      "refund rate %": 10.625
+    },
+    "all": {
+      "no refund (0)": 3573,
+      "refund (1)": 427,
+      "total": 4000,
+      "refund rate %": 10.674999999999999
+    }
+  }
+}
