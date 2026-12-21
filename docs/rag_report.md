@@ -138,3 +138,70 @@ Semantic retrieval here is the section-chunk method. The vocabulary gap for each
 - **Q12 (semantic, section chunks)**: top-1 P03; the correct policy is not in the top 3. Likely reason: no question content word appears in either chunk, so the match rests on general meaning: "nobody solved my issue for three days" reads as a general complaint, which sits closer to P03 (Missing or Wrong Items) than to P12's "unresolved for 48 hours is escalated".
 - **Q1 (semantic, fixed-size chunks)**: top-1 F04; the correct policy is ranked 2. Likely reason: the question shares "food", "hour" with P03 (Missing or Wrong Items), P04 (Food Quality Complaints) but no content word with P01, which says "arrives 60 minutes or more after the promised ETA" where the question says "food reached after an hour"; the embedding follows the shared words.
 - **Q11 (semantic, fixed-size chunks)**: top-1 F07; the correct policy is not in the top 3. Likely reason: the question shares "delivery", "orders" with P06 (Cash on Delivery Rules), P07 (Order Cancellation) as well as "delivery", "gold", "members", "orders" with P11; and P11 is split across F12, F13 with "delivery" cut in two, so no single chunk holds the whole rule.
+
+## 5. Prompt, mock LLM and answer
+
+`build_prompt(query, chunks, history)` in `src/llm.py` fills the static template in `prompts/system_prompt.md` (sections **Goal, Context, Constraint, Format, Example**, then the conversation history and the question). Every context chunk is a (source tag, text) pair written as one line `[TAG] text`; the tag is a policy ID such as `P05`, or `MEMORY` for remembered facts in Part E. When the context is not sufficient the Context section is the single word `INSUFFICIENT`. The prompt `answer("How long does a card refund take?")` sends:
+
+```text
+## Goal
+You are the Swiggy Care Copilot, the care assistant of a food-delivery service. Answer the customer's question using only the information in the Context section: care policies, tool results and remembered facts.
+
+## Context
+[P02] Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.
+[P01] Late Delivery Compensation: When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.
+[P05] Failed Payments with Amount Deducted: If money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.
+
+## Constraint
+- Answer only from the Context. Do not add any rule, amount, time limit or promise that is not written there.
+- Answer from the first Context chunk, and end the answer with that chunk's source tag in square brackets: its policy ID, such as [P05], or [MEMORY] for remembered facts and earlier turns.
+- If the Context does not contain the answer, or is marked INSUFFICIENT, say so plainly by replying exactly: No policy found for this question.
+- Keep the answer under 80 words.
+
+## Format
+One line: the answer in one to three plain sentences, then the source tag in square brackets.
+<answer> [<source tag>]
+When the Context is insufficient, the line is exactly:
+No policy found for this question.
+
+## Example
+Example 1, an answer with a citation.
+Question: How long does a card refund take?
+Context:
+[P02] Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.
+Answer: Approved refunds go back to the original payment method, and card refunds take 5 to 7 business days, counted from when the refund is approved. [P02]
+
+Example 2, a refusal because no policy applies.
+Question: What is the capital of Australia?
+Context:
+INSUFFICIENT
+Answer: No policy found for this question.
+
+## Conversation history
+(none)
+
+## Question
+How long does a card refund take?
+```
+
+`mock_llm(prompt)` is plain deterministic Python with no network access. It reads only the Context section and answers from the **first** chunk alone: that chunk's text, shortened to whole sentences only if needed so the answer stays under 80 words, followed by the chunk's tag in square brackets. Whatever chunk comes first decides the answer, which is what Part E relies on:
+
+| case | first_context_line | answer | words | deterministic |
+| --- | --- | --- | --- | --- |
+| retrieved policy (answer) | [P02] Refund Timelines: Approved refunds go back to the orig... | Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] | 47 | True |
+| context marked INSUFFICIENT (answer) | INSUFFICIENT | No policy found for this question. | 6 | True |
+| tool result first, then policy | [P01] Order ORD000266 was delivered 104 minutes late (promis... | Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 the customer receives a INR 100 wallet credit, added automatically within 24 hours. [P01] | 29 | True |
+| policy first, then tool result | [P01] Late Delivery Compensation: When an order arrives 30 m... | Late Delivery Compensation: When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01] | 53 | True |
+| MEMORY key facts first | [MEMORY] Key facts: order mentioned ORD000266; issue late de... | Key facts: order mentioned ORD000266; issue late delivery; compensation already explained. [MEMORY] | 12 | True |
+
+Answered from each of the 12 policy sections, the longest answer is 53 words (P01), so every policy answer fits the under-80-word limit without cutting.
+
+### Choosing MIN_SCORE
+
+`answer(query)` retrieves the top 3 section chunks and marks the context sufficient only when the top-1 cosine score is at least `MIN_SCORE`. The evidence, from the top-1 scores of section 4 and the three out-of-scope questions of section 6:
+
+- lowest top-1 score among in-scope questions whose top-1 chunk is the correct policy: **0.2763**
+- highest top-1 score among the three out-of-scope questions: **0.1381**
+- gap between them: 0.1382; midpoint 0.2072
+
+`MIN_SCORE = 0.21` is that midpoint rounded to two decimals, so it sits as far as possible from both groups; `src/llm.py` recomputes it on every run and asserts the constant matches. Limitation: the threshold was chosen on the same 15 questions it is evaluated on, so its margin on new questions is likely smaller than shown here.

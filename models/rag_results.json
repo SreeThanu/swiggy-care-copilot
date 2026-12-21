@@ -1217,5 +1217,73 @@
     "P10": "App Problems",
     "P11": "Gold Membership Benefits",
     "P12": "Escalation"
+  },
+  "prompt_demo": {
+    "example_prompt": "## Goal\nYou are the Swiggy Care Copilot, the care assistant of a food-delivery service. Answer the customer's question using only the information in the Context section: care policies, tool results and remembered facts.\n\n## Context\n[P02] Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.\n[P01] Late Delivery Compensation: When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.\n[P05] Failed Payments with Amount Deducted: If money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.\n\n## Constraint\n- Answer only from the Context. Do not add any rule, amount, time limit or promise that is not written there.\n- Answer from the first Context chunk, and end the answer with that chunk's source tag in square brackets: its policy ID, such as [P05], or [MEMORY] for remembered facts and earlier turns.\n- If the Context does not contain the answer, or is marked INSUFFICIENT, say so plainly by replying exactly: No policy found for this question.\n- Keep the answer under 80 words.\n\n## Format\nOne line: the answer in one to three plain sentences, then the source tag in square brackets.\n<answer> [<source tag>]\nWhen the Context is insufficient, the line is exactly:\nNo policy found for this question.\n\n## Example\nExample 1, an answer with a citation.\nQuestion: How long does a card refund take?\nContext:\n[P02] Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.\nAnswer: Approved refunds go back to the original payment method, and card refunds take 5 to 7 business days, counted from when the refund is approved. [P02]\n\nExample 2, a refusal because no policy applies.\nQuestion: What is the capital of Australia?\nContext:\nINSUFFICIENT\nAnswer: No policy found for this question.\n\n## Conversation history\n(none)\n\n## Question\nHow long does a card refund take?\n",
+    "cases": [
+      {
+        "case": "retrieved policy (answer)",
+        "first_context_line": "[P02] Refund Timelines: Approved refunds go back to the orig...",
+        "answer": "Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]",
+        "words": 47,
+        "deterministic": true
+      },
+      {
+        "case": "context marked INSUFFICIENT (answer)",
+        "first_context_line": "INSUFFICIENT",
+        "answer": "No policy found for this question.",
+        "words": 6,
+        "deterministic": true
+      },
+      {
+        "case": "tool result first, then policy",
+        "first_context_line": "[P01] Order ORD000266 was delivered 104 minutes late (promis...",
+        "answer": "Order ORD000266 was delivered 104 minutes late (promised 30 minutes, actual 134). Under policy P01 the customer receives a INR 100 wallet credit, added automatically within 24 hours. [P01]",
+        "words": 29,
+        "deterministic": true
+      },
+      {
+        "case": "policy first, then tool result",
+        "first_context_line": "[P01] Late Delivery Compensation: When an order arrives 30 m...",
+        "answer": "Late Delivery Compensation: When an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request. [P01]",
+        "words": 53,
+        "deterministic": true
+      },
+      {
+        "case": "MEMORY key facts first",
+        "first_context_line": "[MEMORY] Key facts: order mentioned ORD000266; issue late de...",
+        "answer": "Key facts: order mentioned ORD000266; issue late delivery; compensation already explained. [MEMORY]",
+        "words": 12,
+        "deterministic": true
+      }
+    ],
+    "policy_answer_words": {
+      "P01": 53,
+      "P02": 47,
+      "P03": 37,
+      "P04": 42,
+      "P05": 42,
+      "P06": 35,
+      "P07": 45,
+      "P08": 31,
+      "P09": 39,
+      "P10": 36,
+      "P11": 35,
+      "P12": 38
+    },
+    "max_answer_words": 80
+  },
+  "min_score": {
+    "lowest_correct_in_scope": 0.27628166664892245,
+    "highest_out_of_scope": 0.13807445597036433,
+    "gap": 0.13820721067855812,
+    "midpoint": 0.2071780613096434,
+    "chosen": 0.21,
+    "value": 0.21,
+    "out_of_scope": {
+      "What is the capital of Australia?": 0.020692504930122053,
+      "Recommend a good laptop under 60000 rupees": 0.13807445597036433,
+      "How do I invest in mutual funds?": 0.0461913865270958
+    }
   }
 }

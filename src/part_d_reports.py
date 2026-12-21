@@ -255,6 +255,62 @@ def evaluation_section(rag):
     ]
 
 
+# ------------------------------------------------------------ prompt and LLM
+def prompt_section(rag):
+    demo, evidence = rag["prompt_demo"], rag["min_score"]
+    cases = pd.DataFrame(demo["cases"]).set_index("case")
+    cases.index.name = None
+    longest = max(demo["policy_answer_words"].values())
+    longest_ids = sorted(p for p, w in demo["policy_answer_words"].items() if w == longest)
+    lines = [
+        "## 5. Prompt, mock LLM and answer",
+        "",
+        "`build_prompt(query, chunks, history)` in `src/llm.py` fills the static template in "
+        "`prompts/system_prompt.md` (sections **Goal, Context, Constraint, Format, Example**, then "
+        "the conversation history and the question). Every context chunk is a (source tag, text) "
+        "pair written as one line `[TAG] text`; the tag is a policy ID such as `P05`, or `MEMORY` "
+        "for remembered facts in Part E. When the context is not sufficient the Context section "
+        "is the single word `INSUFFICIENT`. The prompt `answer(\"How long does a card refund "
+        "take?\")` sends:",
+        "",
+        "```text",
+        demo["example_prompt"].rstrip(),
+        "```",
+        "",
+        "`mock_llm(prompt)` is plain deterministic Python with no network access. It reads only "
+        "the Context section and answers from the **first** chunk alone: that chunk's text, "
+        f"shortened to whole sentences only if needed so the answer stays under "
+        f"{demo['max_answer_words']} words, followed by the chunk's tag in square brackets. "
+        "Whatever chunk comes first decides the answer, which is what Part E relies on:",
+        "",
+        markdown_table(cases[["first_context_line", "answer", "words", "deterministic"]],
+                       index_label="case"),
+        "",
+        f"Answered from each of the 12 policy sections, the longest answer is {longest} words "
+        f"({', '.join(longest_ids)}), so every policy answer fits the under-"
+        f"{demo['max_answer_words']}-word limit without cutting.",
+        "",
+        "### Choosing MIN_SCORE",
+        "",
+        "`answer(query)` retrieves the top 3 section chunks and marks the context sufficient only "
+        "when the top-1 cosine score is at least `MIN_SCORE`. The evidence, from the top-1 scores "
+        "of section 4 and the three out-of-scope questions of section 6:",
+        "",
+        f"- lowest top-1 score among in-scope questions whose top-1 chunk is the correct policy: "
+        f"**{evidence['lowest_correct_in_scope']:.4f}**",
+        f"- highest top-1 score among the three out-of-scope questions: "
+        f"**{evidence['highest_out_of_scope']:.4f}**",
+        f"- gap between them: {evidence['gap']:.4f}; midpoint {evidence['midpoint']:.4f}",
+        "",
+        f"`MIN_SCORE = {evidence['value']}` is that midpoint rounded to two decimals, so it sits "
+        "as far as possible from both groups; `src/llm.py` recomputes it on every run and asserts "
+        "the constant matches. Limitation: the threshold was chosen on the same 15 questions it "
+        "is evaluated on, so its margin on new questions is likely smaller than shown here.",
+        "",
+    ]
+    return lines
+
+
 # ---------------------------------------------------------------------- main
 def rag_report(rag):
     lines = ["# RAG report (Part D)", "",
@@ -268,6 +324,8 @@ def rag_report(rag):
         lines += store_section(rag)
     if "evaluation" in rag:
         lines += evaluation_section(rag)
+    if "prompt_demo" in rag and "min_score" in rag:
+        lines += prompt_section(rag)
     return "\n".join(lines).rstrip() + "\n"
 
 
