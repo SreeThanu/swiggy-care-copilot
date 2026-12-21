@@ -84,6 +84,69 @@ def cleaning_section(text):
     ]
 
 
+# ------------------------------------------------------------- vectorisers
+def vectoriser_section(text):
+    vec = text["vectorisers"]
+    example = vec["worked_example"]
+    matrices = pd.DataFrame({
+        "Bag of Words (CountVectorizer)": {"rows (tickets)": vec["bag_of_words"]["shape"][0],
+                                          "columns (vocabulary)": vec["bag_of_words"]["shape"][1],
+                                          "zero cells %": vec["bag_of_words"]["zero_cells_percent"]},
+        "TF-IDF (TfidfVectorizer)": {"rows (tickets)": vec["tfidf"]["shape"][0],
+                                     "columns (vocabulary)": vec["tfidf"]["shape"][1],
+                                     "zero cells %": vec["tfidf"]["zero_cells_percent"]},
+    }).T
+    top = pd.DataFrame(example["top_terms"], columns=["term", "tfidf_manual"]).set_index("term")
+    term = example["term"]
+    return [
+        "## 2. Bag of Words and TF-IDF",
+        "",
+        "Both matrices are built over the 900 preprocessed tickets (the `preprocess` tokens).",
+        "",
+        f"Vocabulary size: **{vec['vocabulary_size']}** distinct terms.",
+        "",
+        markdown_table(matrices, index_label="matrix", decimals=2),
+        "",
+        "Each ticket uses only a handful of the vocabulary's terms, so almost every cell is "
+        "zero; both matrices have the same zero cells because TF-IDF only re-weights the "
+        "non-zero counts.",
+        "",
+        "### tfidf_manual, step by step",
+        "",
+        "`tfidf_manual(corpus, doc_index, term)` in `src/text.py`: term frequency = (count of "
+        "the term in the document) / (total terms in the document); inverse document frequency "
+        "= ln(total documents / documents containing the term) with the natural log; result = "
+        "tf x idf.",
+        "",
+        f"Ticket **{example['ticket_id']}** (corpus index {example['doc_index']}): "
+        f"\"{example['ticket_text']}\"",
+        "",
+        f"Preprocessed tokens ({example['total_terms']}): `{' '.join(example['tokens'])}`",
+        "",
+        f"1. count of `{term}` in the ticket = {example['count']}",
+        f"2. total terms in the ticket = {example['total_terms']}",
+        f"3. tf = {example['count']} / {example['total_terms']} = {example['tf']:.6f}",
+        f"4. total documents = {example['documents']}; documents containing `{term}` = "
+        f"{example['documents_containing']}",
+        f"5. idf = ln({example['documents']} / {example['documents_containing']}) = "
+        f"ln({example['ratio']:.6f}) = {example['idf']:.6f}",
+        f"6. tf-idf = {example['tf']:.6f} x {example['idf']:.6f} = **{example['tfidf']:.6f}**",
+        "",
+        f"The five highest-scoring terms of {example['ticket_id']} under `tfidf_manual`:",
+        "",
+        markdown_table(top, index_label="term", decimals=6),
+        "",
+        (f"`{term}` scores lowest of the five because it is the most common of them across the "
+         "corpus (lowest idf); every term appears once in this ticket, so tf is the same for all. "
+         if top.index[-1] == term and all(example["tokens"].count(t) == 1 for t in top.index)
+         else "")
+        + "scikit-learn's `TfidfVectorizer` gives different values because it smooths the idf "
+        "(ln((1 + N) / (1 + df)) + 1) and scales each row to unit length; the formula above is "
+        "the brief's.",
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def text_report(text):
     lines = ["# Text report (Part C)", "",
@@ -91,6 +154,8 @@ def text_report(text):
              "`python -m src.text`.", ""]
     if "examples" in text:
         lines += cleaning_section(text)
+    if "vectorisers" in text:
+        lines += vectoriser_section(text)
     return "\n".join(lines).rstrip() + "\n"
 
 

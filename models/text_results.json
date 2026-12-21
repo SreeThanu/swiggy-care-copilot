@@ -254,5 +254,66 @@
         ]
       }
     ]
+  },
+  "vectorisers": {
+    "vocabulary_size": 170,
+    "tfidf_vocabulary_size": 170,
+    "bag_of_words": {
+      "shape": [
+        900,
+        170
+      ],
+      "zero_cells_percent": 96.12549019607843
+    },
+    "tfidf": {
+      "shape": [
+        900,
+        170
+      ],
+      "zero_cells_percent": 96.12549019607843
+    },
+    "worked_example": {
+      "ticket_id": "T0545",
+      "ticket_text": "I was promised a refund but nothing has come back to my account, very disappointed!!!",
+      "doc_index": 0,
+      "term": "refund",
+      "tokens": [
+        "promis",
+        "refund",
+        "come",
+        "account",
+        "disappoint"
+      ],
+      "count": 1,
+      "total_terms": 5,
+      "tf": 0.2,
+      "documents": 900,
+      "documents_containing": 129,
+      "ratio": 6.976744186046512,
+      "idf": 1.9425823589626385,
+      "tfidf": 0.38851647179252774,
+      "top_terms": [
+        [
+          "come",
+          0.716703787691222
+        ],
+        [
+          "promis",
+          0.5626821433520073
+        ],
+        [
+          "account",
+          0.522548004259577
+        ],
+        [
+          "disappoint",
+          0.5079429772565991
+        ],
+        [
+          "refund",
+          0.38851647179252774
+        ]
+      ]
+    }
   }
 }

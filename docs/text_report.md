@@ -40,3 +40,43 @@ The ten most frequent corpus words on which the two techniques disagree:
 | disappointed | 71 | disappoint | disappointed | disappointed |
 | minutes | 69 | minut | minute | minutes |
 | promised | 54 | promis | promised | promised |
+
+## 2. Bag of Words and TF-IDF
+
+Both matrices are built over the 900 preprocessed tickets (the `preprocess` tokens).
+
+Vocabulary size: **170** distinct terms.
+
+| matrix | rows (tickets) | columns (vocabulary) | zero cells % |
+| --- | --- | --- | --- |
+| Bag of Words (CountVectorizer) | 900 | 170 | 96.13 |
+| TF-IDF (TfidfVectorizer) | 900 | 170 | 96.13 |
+
+Each ticket uses only a handful of the vocabulary's terms, so almost every cell is zero; both matrices have the same zero cells because TF-IDF only re-weights the non-zero counts.
+
+### tfidf_manual, step by step
+
+`tfidf_manual(corpus, doc_index, term)` in `src/text.py`: term frequency = (count of the term in the document) / (total terms in the document); inverse document frequency = ln(total documents / documents containing the term) with the natural log; result = tf x idf.
+
+Ticket **T0545** (corpus index 0): "I was promised a refund but nothing has come back to my account, very disappointed!!!"
+
+Preprocessed tokens (5): `promis refund come account disappoint`
+
+1. count of `refund` in the ticket = 1
+2. total terms in the ticket = 5
+3. tf = 1 / 5 = 0.200000
+4. total documents = 900; documents containing `refund` = 129
+5. idf = ln(900 / 129) = ln(6.976744) = 1.942582
+6. tf-idf = 0.200000 x 1.942582 = **0.388516**
+
+The five highest-scoring terms of T0545 under `tfidf_manual`:
+
+| term | tfidf_manual |
+| --- | --- |
+| come | 0.716704 |
+| promis | 0.562682 |
+| account | 0.522548 |
+| disappoint | 0.507943 |
+| refund | 0.388516 |
+
+`refund` scores lowest of the five because it is the most common of them across the corpus (lowest idf); every term appears once in this ticket, so tf is the same for all. scikit-learn's `TfidfVectorizer` gives different values because it smooths the idf (ln((1 + N) / (1 + df)) + 1) and scales each row to unit length; the formula above is the brief's.
