@@ -242,7 +242,7 @@ Each scenario runs in a fresh session. The promised and actual minutes in the br
 | 7 | Where is ORD00026? | none (no tool called) | n/a | no tool; polite refusal | refused | yes |
 | 8 | How long does a card refund take? | search_policy | n/a | tools search_policy; cites P02 | cites P02 | yes |
 
-**8 of 8 scenarios match the expected values**. Boundary delay 30 minutes gives INR 50 (as expected); Boundary delay 29 minutes gives INR 0 (as expected).
+**8 of 8 scenarios match the expected values**. Boundary cases: delay 30 minutes gives INR 50 (as expected); delay 29 minutes gives INR 0 (as expected).
 
 | # | answer |
 | --- | --- |
@@ -254,3 +254,14 @@ Each scenario runs in a fresh session. The promised and actual minutes in the br
 | 6 | Sorry, I could not find order ORD999999. Please check the order ID and send it again. |
 | 7 | Sorry, ORD00026 is not a valid order ID. Order IDs are ORD followed by exactly six digits, for example ORD000123. Please check it and send it again. |
 | 8 | Refund Timelines: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] |
+
+## 7. Single agent or several
+
+1. One agent is enough here: 4 cheap, deterministic tools, a 8-rule table, and one customer conversation at a time.
+2. Every rule needs the same shared state (key facts, buffer, recalled turns), and one loop keeps that state in one place with one trace that is easy to audit.
+3. Splitting would add hand-offs that can lose context (turn 3 only works because the remembered order is next to the compensation tool) without adding any ability.
+4. I would split it if the work grew: a real LLM with long reasoning per step, many more tools, actions with side effects such as issuing refunds, or a separate approval step.
+5. Then: a **Triage agent** (classify_ticket, validation, memory) hands the category, the validated order ID and the key facts to a specialist.
+6. An **Order agent** (get_order_details, check_delay_compensation, predict_refund_risk) returns the delay, the INR amount, the policy ID and the risk flag.
+7. A **Policy agent** (search_policy, MIN_SCORE check) returns the cited policy chunk or "insufficient".
+8. A **Response agent** builds the prompt from those results plus the buffer view and writes the answer; a human approves any credit above a limit before it is issued.

@@ -292,11 +292,38 @@ def scenarios_section(agent):
         markdown_table(rows, index_label="#"),
         "",
         f"**{matched} of {len(scenarios)} scenarios match the expected values**. "
-        + "; ".join(f"Boundary delay {b['actual']['delay_min']} minutes gives INR "
+        + "Boundary cases: " + "; ".join(f"delay {b['actual']['delay_min']} minutes gives INR "
                     f"{b['actual']['compensation_inr']} ({'as expected' if b['match'] else 'NOT as expected'})"
                     for b in scenarios if b["expected"].get("delay_min") in (29, 30)) + ".",
         "",
         markdown_table(answers, index_label="#"),
+        "",
+    ]
+
+
+# ------------------------------------------------------- single or several
+def single_agent_section(agent):
+    tool_count = len(agent["tool_docs"])
+    rule_count = len(agent["rules"])
+    return [
+        "## 7. Single agent or several",
+        "",
+        f"1. One agent is enough here: {tool_count} cheap, deterministic tools, a {rule_count}-rule "
+        "table, and one customer conversation at a time.",
+        "2. Every rule needs the same shared state (key facts, buffer, recalled turns), and one "
+        "loop keeps that state in one place with one trace that is easy to audit.",
+        "3. Splitting would add hand-offs that can lose context (turn 3 only works because the "
+        "remembered order is next to the compensation tool) without adding any ability.",
+        "4. I would split it if the work grew: a real LLM with long reasoning per step, many more "
+        "tools, actions with side effects such as issuing refunds, or a separate approval step.",
+        "5. Then: a **Triage agent** (classify_ticket, validation, memory) hands the category, "
+        "the validated order ID and the key facts to a specialist.",
+        "6. An **Order agent** (get_order_details, check_delay_compensation, predict_refund_risk) "
+        "returns the delay, the INR amount, the policy ID and the risk flag.",
+        "7. A **Policy agent** (search_policy, MIN_SCORE check) returns the cited policy chunk or "
+        "\"insufficient\".",
+        "8. A **Response agent** builds the prompt from those results plus the buffer view and "
+        "writes the answer; a human approves any credit above a limit before it is issued.",
         "",
     ]
 
@@ -316,6 +343,8 @@ def agent_report(agent):
         lines += invalid_inputs_section(agent)
     if "scenarios" in agent:
         lines += scenarios_section(agent)
+    if "rules" in agent and "tool_docs" in agent:
+        lines += single_agent_section(agent)
     return "\n".join(lines).rstrip() + "\n"
 
 
