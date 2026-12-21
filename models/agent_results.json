@@ -1,0 +1,84 @@
+{
+  "tool_examples": [
+    {
+      "tool": "get_order_details",
+      "input": "ORD000266",
+      "output": {
+        "order_id": "ORD000266",
+        "city": "Bengaluru",
+        "payment_mode": "UPI",
+        "promised_eta_min": 30,
+        "actual_delivery_min": 134,
+        "delay_min": 104,
+        "order_value_inr": 406.0,
+        "membership_level": "Gold"
+      }
+    },
+    {
+      "tool": "get_order_details",
+      "input": "ORD00026",
+      "output": {
+        "error": "malformed order ID 'ORD00026': an order ID is ORD followed by exactly six digits, for example ORD000123",
+        "order_id": "ORD00026"
+      }
+    },
+    {
+      "tool": "get_order_details",
+      "input": "ORD999999",
+      "output": {
+        "error": "order ORD999999 not found",
+        "order_id": "ORD999999"
+      }
+    },
+    {
+      "tool": "check_delay_compensation",
+      "input": "ORD000266",
+      "output": {
+        "order_id": "ORD000266",
+        "delay_min": 104,
+        "compensation_inr": 100,
+        "policy_id": "P01",
+        "promised_eta_min": 30,
+        "actual_delivery_min": 134
+      }
+    },
+    {
+      "tool": "predict_refund_risk",
+      "input": "ORD000266",
+      "output": {
+        "order_id": "ORD000266",
+        "risk_probability": 0.7834393382072449,
+        "threshold": 0.2,
+        "at_or_above_threshold": true,
+        "model_version": "v2"
+      }
+    },
+    {
+      "tool": "search_policy",
+      "input": "How long does a card refund take?",
+      "output": {
+        "query": "How long does a card refund take?",
+        "results": [
+          {
+            "chunk_id": "P02",
+            "score": 0.7222
+          },
+          {
+            "chunk_id": "P01",
+            "score": 0.379
+          },
+          {
+            "chunk_id": "P05",
+            "score": 0.3724
+          }
+        ]
+      }
+    }
+  ],
+  "tool_docs": {
+    "get_order_details": "Look an order up in data/processed/orders_clean.csv. Returns order_id, city, payment_mode, promised_eta_min, actual_delivery_min, delay_min (actual minus promised minutes), order_value_inr and membership_level; or {\"error\": ...} when the ID is malformed (not ORD plus exactly six digits) or not found.",
+    "check_delay_compensation": "Apply policy P01 exactly: a delay of 60 minutes or more earns INR 100, 30 minutes or more INR 50, otherwise INR 0. Returns order_id, delay_min, compensation_inr and policy_id (\"P01\"), plus promised_eta_min and actual_delivery_min; or {\"error\": ...}.",
+    "predict_refund_risk": "Refund-risk probability of an order from models/model_v2.pkl. Builds the order's features with the Part A build_features (inside predict_one) and returns order_id, risk_probability, threshold, at_or_above_threshold and model_version; or {\"error\": ...}.",
+    "search_policy": "Retrieve the top 3 policy sections for a query (Part D retrieve). Returns the query and a list of results, each with chunk_id, policy_id, text and cosine score, highest score first."
+  }
+}

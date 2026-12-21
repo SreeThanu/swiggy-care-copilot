@@ -46,6 +46,10 @@ RAG_RESULTS = MODELS_DIR / "rag_results.json"
 RAG_REPORT = DOCS_DIR / "rag_report.md"
 SYSTEM_PROMPT = PROMPTS_DIR / "system_prompt.md"
 
+# Part E
+AGENT_RESULTS = MODELS_DIR / "agent_results.json"
+AGENT_REPORT = DOCS_DIR / "agent_report.md"
+
 # Sentence embeddings (Parts C, D and E). Downloaded once from the public
 # Hugging Face hub on first use, then loaded from the local cache.
 EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
