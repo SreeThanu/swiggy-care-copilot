@@ -17,14 +17,14 @@ from functools import lru_cache
 import joblib
 import pandas as pd
 
-from src.config import CUSTOMER_SEGMENTS, MODEL_FILES, ORDERS_CLEAN, PROCESSED_DIR, SEGMENTER, TARGET
+from src.config import BATCH_SCORES, CUSTOMER_SEGMENTS, MODEL_FILES, ORDERS_CLEAN, SEGMENTER, TARGET
 from src.features import build_features
 from src.segments import assign_segments
 from src.train import model_inputs
 
 RISK_THRESHOLD = 0.2
 DEFAULT_VERSION = "v2"
-BATCH_OUTPUT = PROCESSED_DIR / "orders_risk_scores.csv"
+BATCH_OUTPUT = BATCH_SCORES
 
 
 @lru_cache(maxsize=None)

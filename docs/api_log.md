@@ -569,3 +569,24 @@ Response:
   ]
 }
 ```
+
+## 3. Batch versus real-time prediction
+
+`predict_one(order_dict)` scores one cleaned order immediately; `predict_batch(input_csv, output_csv)` scores a whole file, writes `order_id`, `refund_probability` and `is_risky` to the output CSV and returns the same DataFrame. Both go through the same `score_orders` code path in `src/predict.py`. Both were timed in one process after a warm-up call that loads model v2:
+
+| mode | calls | orders scored | total time (ms) | time per order (ms) |
+| --- | --- | --- | --- | --- |
+| real-time: predict_one | 100 | 100 | 442.8540 | 4.4285 |
+| batch: predict_batch | 1 | 4,000 | 21.7025 | 0.0054 |
+
+- Average of 100 `predict_one` calls: **4.43 ms** per call.
+- One `predict_batch` call over all 4,000 orders: **21.7 ms** in total (510 orders at or above RISK_THRESHOLD 0.2, written to `data/processed/orders_risk_scores.csv`).
+- Per order, batch is about 816 times faster: scoring all 4,000 orders one call at a time would take about 17.7 s instead of 0.02 s, because the per-call overhead (building a one-row DataFrame, features, segment lookup) is paid once per batch instead of once per order.
+- Agreement: on 20 sampled orders the probabilities `predict_batch` returns in memory differ from `predict_one` by at most 0.0e+00 (required: within 1e-9); after writing and re-reading the CSV, by at most 3.2e-09 (required: 1e-6).
+
+Which care use case suits each mode:
+
+1. **Batch** for the nightly list of risky orders: the care team reviews every order at or above the threshold before the next day, latency does not matter, and one pass over the whole table is far cheaper per order.
+2. **Batch** for monitoring and retraining checks, which compare whole days of scores and refund rates rather than single orders.
+3. **Real-time** for a live chat (`/ask` and `/predict-risk`): one customer is waiting, so one order must be scored at once, and 4 ms per order is well inside a chat reply.
+4. **Real-time** when an agent opens a ticket, so the risk flag reflects the order as it is now rather than as of last night's batch.
