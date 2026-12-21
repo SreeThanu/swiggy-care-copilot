@@ -165,6 +165,53 @@ def class_balance_section(text):
     ]
 
 
+# -------------------------------------------------------------- classifiers
+def per_class_table(summary):
+    table = pd.DataFrame(summary["per_class"]).T[["precision", "recall", "f1", "support"]]
+    table.columns = ["precision", "recall", "F1", "test tickets"]
+    return table
+
+
+def confusion_table(summary, categories):
+    table = pd.DataFrame(summary["confusion_matrix"], index=[f"true: {c}" for c in categories],
+                         columns=categories)
+    table["row total"] = table.sum(axis=1)
+    return table
+
+
+def classifier_results_lines(summary, categories):
+    return [
+        markdown_table(per_class_table(summary), index_label="category", decimals=4),
+        "",
+        f"**Macro-F1: {summary['macro_f1']:.4f}** (accuracy {summary['accuracy']:.4f}).",
+        "",
+        "Confusion matrix (rows are the true category, columns the predicted one; each row "
+        "sums to that category's test count):",
+        "",
+        markdown_table(confusion_table(summary, categories), index_label="true \\ predicted"),
+        "",
+    ]
+
+
+def tfidf_classifier_section(text):
+    split = pd.DataFrame(text["split"])
+    split.loc["total"] = split.sum()
+    classifier = text["tfidf_classifier"]
+    return [
+        "## 4. Classifier 1: TF-IDF + logistic regression",
+        "",
+        "Tickets split 80/20 with `random_state=42`, stratified on `category`:",
+        "",
+        markdown_table(split, index_label="category"),
+        "",
+        "`Pipeline(TfidfVectorizer(analyzer=preprocess), LogisticRegression)`: the vectoriser "
+        f"is fitted on the training tickets only ({classifier['vocabulary_size_train']} terms). "
+        "Saved to `models/ticket_tfidf_v1.pkl`; it takes raw ticket text.",
+        "",
+        *classifier_results_lines(classifier["test"], text["categories"]),
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def text_report(text):
     lines = ["# Text report (Part C)", "",
@@ -176,6 +223,8 @@ def text_report(text):
         lines += vectoriser_section(text)
     if "class_counts" in text:
         lines += class_balance_section(text)
+    if "tfidf_classifier" in text:
+        lines += tfidf_classifier_section(text)
     return "\n".join(lines).rstrip() + "\n"
 
 

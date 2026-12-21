@@ -93,3 +93,41 @@ The five highest-scoring terms of T0545 under `tfidf_manual`:
 | wrong_or_missing_item | 150 | 16.67 |
 
 Total: 900 tickets in 6 categories. The classes are exactly balanced, so accuracy and macro-F1 are not distorted by a majority class and no re-weighting is needed.
+
+## 4. Classifier 1: TF-IDF + logistic regression
+
+Tickets split 80/20 with `random_state=42`, stratified on `category`:
+
+| category | train | test |
+| --- | --- | --- |
+| app_or_account | 120 | 30 |
+| food_quality | 120 | 30 |
+| late_delivery | 120 | 30 |
+| payment_failure | 120 | 30 |
+| refund_status | 120 | 30 |
+| wrong_or_missing_item | 120 | 30 |
+| total | 720 | 180 |
+
+`Pipeline(TfidfVectorizer(analyzer=preprocess), LogisticRegression)`: the vectoriser is fitted on the training tickets only (170 terms). Saved to `models/ticket_tfidf_v1.pkl`; it takes raw ticket text.
+
+| category | precision | recall | F1 | test tickets |
+| --- | --- | --- | --- | --- |
+| app_or_account | 0.9032 | 0.9333 | 0.9180 | 30 |
+| food_quality | 1 | 0.9333 | 0.9655 | 30 |
+| late_delivery | 0.9355 | 0.9667 | 0.9508 | 30 |
+| payment_failure | 0.9375 | 1 | 0.9677 | 30 |
+| refund_status | 1 | 0.9000 | 0.9474 | 30 |
+| wrong_or_missing_item | 0.9355 | 0.9667 | 0.9508 | 30 |
+
+**Macro-F1: 0.9500** (accuracy 0.9500).
+
+Confusion matrix (rows are the true category, columns the predicted one; each row sums to that category's test count):
+
+| true \ predicted | app_or_account | food_quality | late_delivery | payment_failure | refund_status | wrong_or_missing_item | row total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| true: app_or_account | 28 | 0 | 1 | 1 | 0 | 0 | 30 |
+| true: food_quality | 1 | 28 | 0 | 0 | 0 | 1 | 30 |
+| true: late_delivery | 1 | 0 | 29 | 0 | 0 | 0 | 30 |
+| true: payment_failure | 0 | 0 | 0 | 30 | 0 | 0 | 30 |
+| true: refund_status | 1 | 0 | 0 | 1 | 27 | 1 | 30 |
+| true: wrong_or_missing_item | 0 | 0 | 1 | 0 | 0 | 29 | 30 |

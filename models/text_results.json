@@ -323,5 +323,126 @@
     "payment_failure": 150,
     "refund_status": 150,
     "wrong_or_missing_item": 150
+  },
+  "categories": [
+    "app_or_account",
+    "food_quality",
+    "late_delivery",
+    "payment_failure",
+    "refund_status",
+    "wrong_or_missing_item"
+  ],
+  "split": {
+    "train": {
+      "app_or_account": 120,
+      "food_quality": 120,
+      "late_delivery": 120,
+      "payment_failure": 120,
+      "refund_status": 120,
+      "wrong_or_missing_item": 120
+    },
+    "test": {
+      "app_or_account": 30,
+      "food_quality": 30,
+      "late_delivery": 30,
+      "payment_failure": 30,
+      "refund_status": 30,
+      "wrong_or_missing_item": 30
+    }
+  },
+  "tfidf_classifier": {
+    "vocabulary_size_train": 170,
+    "test": {
+      "per_class": {
+        "app_or_account": {
+          "precision": 0.9032258064516129,
+          "recall": 0.9333333333333333,
+          "f1": 0.9180327868852459,
+          "support": 30
+        },
+        "food_quality": {
+          "precision": 1.0,
+          "recall": 0.9333333333333333,
+          "f1": 0.9655172413793104,
+          "support": 30
+        },
+        "late_delivery": {
+          "precision": 0.9354838709677419,
+          "recall": 0.9666666666666667,
+          "f1": 0.9508196721311475,
+          "support": 30
+        },
+        "payment_failure": {
+          "precision": 0.9375,
+          "recall": 1.0,
+          "f1": 0.967741935483871,
+          "support": 30
+        },
+        "refund_status": {
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1": 0.9473684210526315,
+          "support": 30
+        },
+        "wrong_or_missing_item": {
+          "precision": 0.9354838709677419,
+          "recall": 0.9666666666666667,
+          "f1": 0.9508196721311475,
+          "support": 30
+        }
+      },
+      "macro_f1": 0.9500499548438923,
+      "accuracy": 0.95,
+      "confusion_matrix": [
+        [
+          28,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          28,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          29,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          30,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          27,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          29
+        ]
+      ]
+    }
   }
 }

@@ -10,11 +10,20 @@ import math
 import re
 from collections import Counter
 
+import joblib
 import pandas as pd
 from nltk.stem import PorterStemmer
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer, TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score, confusion_matrix, f1_score, precision_recall_fscore_support,
+)
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
 
-from src.config import TEXT_RESULTS, TICKETS_RAW
+from src.config import RANDOM_STATE, TEXT_RESULTS, TICKET_TFIDF_MODEL, TICKETS_RAW
+
+TEST_SIZE = 0.20
 
 # Regular expressions for clean_text. Order references go first, before the
 # hashtag and digit rules could break "order #ORD000123" into pieces.
@@ -141,6 +150,40 @@ def matrix_summary(matrix):
             "zero_cells_percent": float(100 * (1 - matrix.nnz / (rows * columns)))}
 
 
+# -------------------------------------------------------------- classifiers
+def split_tickets(tickets):
+    """80/20 train/test split of the tickets, stratified on category, random_state=42."""
+    return train_test_split(tickets, test_size=TEST_SIZE, stratify=tickets["category"],
+                            random_state=RANDOM_STATE)
+
+
+def tfidf_logistic_pipeline():
+    """TF-IDF over preprocess tokens, then logistic regression. Takes raw
+    ticket text; the vectoriser is fitted only on the texts the pipeline is
+    fitted on (the training tickets)."""
+    return Pipeline([
+        ("tfidf", TfidfVectorizer(analyzer=preprocess)),
+        ("model", LogisticRegression(max_iter=2000, random_state=RANDOM_STATE)),
+    ])
+
+
+def classification_summary(true_labels, predicted_labels, categories):
+    """Per-class precision, recall, F1 and support, macro-F1, accuracy and the
+    confusion matrix (rows true, columns predicted, in `categories` order)."""
+    precision, recall, f1, support = precision_recall_fscore_support(
+        true_labels, predicted_labels, labels=categories, average=None, zero_division=0)
+    return {
+        "per_class": {category: {"precision": float(p), "recall": float(r), "f1": float(f),
+                                 "support": int(s)}
+                      for category, p, r, f, s in zip(categories, precision, recall, f1, support)},
+        "macro_f1": float(f1_score(true_labels, predicted_labels, labels=categories,
+                                   average="macro", zero_division=0)),
+        "accuracy": float(accuracy_score(true_labels, predicted_labels)),
+        "confusion_matrix": confusion_matrix(true_labels, predicted_labels,
+                                             labels=categories).tolist(),
+    }
+
+
 def read_ticket_texts(path=TICKETS_RAW):
     """The tickets file as a DataFrame (ticket_id, order_id, ticket_text, category)."""
     return pd.read_csv(path)
@@ -192,6 +235,24 @@ def main():
     results["class_counts"] = {category: int(count) for category, count in
                                tickets["category"].value_counts().sort_index().items()}
     print("class counts", results["class_counts"])
+
+    # Task 4: classifier 1, TF-IDF + logistic regression
+    categories = sorted(tickets["category"].unique())
+    train_tickets, test_tickets = split_tickets(tickets)
+    tfidf_classifier = tfidf_logistic_pipeline().fit(train_tickets["ticket_text"],
+                                                     train_tickets["category"])
+    tfidf_predictions = tfidf_classifier.predict(test_tickets["ticket_text"])
+    joblib.dump(tfidf_classifier, TICKET_TFIDF_MODEL)
+    results["categories"] = categories
+    results["split"] = {
+        "train": {c: int(n) for c, n in train_tickets["category"].value_counts().sort_index().items()},
+        "test": {c: int(n) for c, n in test_tickets["category"].value_counts().sort_index().items()},
+    }
+    results["tfidf_classifier"] = {
+        "vocabulary_size_train": len(tfidf_classifier.named_steps["tfidf"].vocabulary_),
+        "test": classification_summary(test_tickets["category"], tfidf_predictions, categories),
+    }
+    print("TF-IDF + LR macro-F1", round(results["tfidf_classifier"]["test"]["macro_f1"], 4))
     TEXT_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 
