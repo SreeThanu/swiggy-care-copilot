@@ -147,6 +147,24 @@ def vectoriser_section(text):
     ]
 
 
+# ------------------------------------------------------------ class balance
+def class_balance_section(text):
+    counts = pd.Series(text["class_counts"], name="tickets")
+    balanced = counts.nunique() == 1
+    return [
+        "## 3. Class balance",
+        "",
+        markdown_table(counts.to_frame().assign(**{"share %": 100 * counts / counts.sum()}),
+                       index_label="category", decimals=2),
+        "",
+        f"Total: {counts.sum():,} tickets in {len(counts)} categories. "
+        + ("The classes are exactly balanced, so accuracy and macro-F1 are not distorted by a "
+           "majority class and no re-weighting is needed." if balanced else
+           "The classes are not balanced, so macro-F1 is the headline metric."),
+        "",
+    ]
+
+
 # ---------------------------------------------------------------------- main
 def text_report(text):
     lines = ["# Text report (Part C)", "",
@@ -156,6 +174,8 @@ def text_report(text):
         lines += cleaning_section(text)
     if "vectorisers" in text:
         lines += vectoriser_section(text)
+    if "class_counts" in text:
+        lines += class_balance_section(text)
     return "\n".join(lines).rstrip() + "\n"
 
 

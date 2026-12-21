@@ -187,6 +187,11 @@ def main():
     print("vocabulary", vectorisers["vocabulary_size"], "BoW", vectorisers["bag_of_words"],
           "TF-IDF", vectorisers["tfidf"])
     print("worked example", {k: v for k, v in vectorisers["worked_example"].items() if k != "tokens"})
+
+    # Task 3: class balance
+    results["class_counts"] = {category: int(count) for category, count in
+                               tickets["category"].value_counts().sort_index().items()}
+    print("class counts", results["class_counts"])
     TEXT_RESULTS.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
 

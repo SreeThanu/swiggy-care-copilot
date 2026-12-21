@@ -80,3 +80,16 @@ The five highest-scoring terms of T0545 under `tfidf_manual`:
 | refund | 0.388516 |
 
 `refund` scores lowest of the five because it is the most common of them across the corpus (lowest idf); every term appears once in this ticket, so tf is the same for all. scikit-learn's `TfidfVectorizer` gives different values because it smooths the idf (ln((1 + N) / (1 + df)) + 1) and scales each row to unit length; the formula above is the brief's.
+
+## 3. Class balance
+
+| category | tickets | share % |
+| --- | --- | --- |
+| app_or_account | 150 | 16.67 |
+| food_quality | 150 | 16.67 |
+| late_delivery | 150 | 16.67 |
+| payment_failure | 150 | 16.67 |
+| refund_status | 150 | 16.67 |
+| wrong_or_missing_item | 150 | 16.67 |
+
+Total: 900 tickets in 6 categories. The classes are exactly balanced, so accuracy and macro-F1 are not distorted by a majority class and no re-weighting is needed.

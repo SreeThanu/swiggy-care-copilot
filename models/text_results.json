@@ -315,5 +315,13 @@
         ]
       ]
     }
+  },
+  "class_counts": {
+    "app_or_account": 150,
+    "food_quality": 150,
+    "late_delivery": 150,
+    "payment_failure": 150,
+    "refund_status": 150,
+    "wrong_or_missing_item": 150
   }
 }
