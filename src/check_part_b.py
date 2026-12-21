@@ -208,7 +208,7 @@ def check_requirements_pinned(s):
             pinned[name.lower()] = version
     # Import name -> pip package name where they differ.
     import_names = {"sklearn": "scikit-learn", "sentence_transformers": "sentence-transformers"}
-    standard = set(sys.stdlib_module_names) | {"src"}
+    standard = set(sys.stdlib_module_names) | {"src", "app"}  # local packages
     for path in sorted((PROJECT_ROOT / "src").glob("*.py")) + [PROJECT_ROOT / "app.py"]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = ([alias.name for alias in node.names] if isinstance(node, ast.Import) else
