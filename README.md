@@ -134,6 +134,12 @@ Modules are run with `python -m` so that imports such as `from src.data import c
 
 With these versions the generator reproduces the brief's reference table exactly: `orders.csv` has 4,080 rows and 21 columns with 80 exact duplicates (4,000 unique orders, 1,048 customers), 169 missing `restaurant_rating` and 195 missing `customer_age` cells, and 427 refunds (10.675%); `tickets.csv` has 900 rows, 150 per category; `policies.md` has 12 policies. The full package list with pinned versions is in `requirements.txt`.
 
+**Platform and date-stamp differences on rerun.**
+
+- The committed results were produced on macOS (Apple Silicon M2) with Python 3.13.18 and the versions in `requirements.txt`.
+- An independent rerun of Parts A and B on Linux x86-64 with the same pins reproduced Part A byte for byte and passed all 20 Part B checks with every decision unchanged (K = 3, same segments, the tuned XGBoost champion with the same hyperparameters, logistic regression as v1, `RISK_THRESHOLD = 0.2`, same fairness table). Random-forest and XGBoost metrics differed only in the third or fourth decimal place (for example, champion test ROC AUC 0.7964 against 0.7976), which is normal floating-point variation across platforms.
+- Rerunning Part B on a different day also changes the training-date stamp in `models/model_v1.pkl`, `models/model_v2.pkl`, `models/model_registry.md` and `docs/modelling_report.md`; the models and predictions are otherwise identical.
+
 <!-- Part F sections: written by python -m src.part_f_readme; do not edit by hand -->
 
 ## Results summary
